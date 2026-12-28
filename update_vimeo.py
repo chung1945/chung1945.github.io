@@ -47,39 +47,86 @@ def main():
     with open(HTML_FILE, "r", encoding="utf-8") as f:
         html = f.read()
 
-    existing_ids = set(re.findall(r'\["(\d+)",', html))
-    vimeo_list = fetch_all_vimeo_videos()
-    new_rows = []
+    pattern = re.compile(r"(const RAW_VIDEOS = \[)(.*?)(\n\s*\];)", re.DOTALL)
+    match = pattern.search(html)
+    if not match:
+        raise RuntimeError("RAW_VIDEOS block not found in index.html")
 
+    prefix, block_content, suffix = match.group(1), match.group(2), match.group(3)
+
+    # 讀取現有每一行影片，保留原本嘅分類、精選狀態同顯示標題
+    existing_lines = {}
+    for line in block_content.splitlines():
+        m_id = re.search(r'\["(\d+)",', line)
+        if m_id:
+            existing_lines[m_id.group(1)] = line.rstrip(",")
+
+    vimeo_list = fetch_all_vimeo_videos()
+
+    # 安全檢查：防止 API 異常時誤刪全部影片
+    if not vimeo_list:
+        raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
+
+    new_block_lines = []
+    added_count = 0
     for v in vimeo_list:
-        if v["id"] not in existing_ids:
+        vid = v["id"]
+        if vid in existing_lines:
+            new_block_lines.append(existing_lines[vid])
+        else:
             cat = guess_category(v["name"])
             safe_title = v["name"].replace('"', '\\"')
-            row = f'      ["{v["id"]}", "{safe_title}", "{safe_title}", "{cat}", "{v["duration"]}", "", false, false],'
-            new_rows.append(row)
+            row = f'      ["{vid}", "{safe_title}", "{safe_title}", "{cat}", "{v["duration"]}", "", false, false]'
+            new_block_lines.append(row)
+            added_count += 1
 
-    if not new_rows:
-        print("No new Vimeo videos found.")
+    live_ids = {v["id"] for v in vimeo_list}
+    removed_count = len(set(existing_lines.keys()) - live_ids)
+
+    if added_count == 0 and removed_count == 0:
+        print("No changes detected. Portfolio is already in sync.")
         return
 
-    marker = "const RAW_VIDEOS = ["
-    idx = html.find(marker)
-    if idx == -1:
-        raise RuntimeError("RAW_VIDEOS not found in index.html")
+    new_block = "\n" + ",\n".join(new_block_lines)
+    updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
 
-    insert_pos = idx + len(marker)
-    updated_html = html[:insert_pos] + "\n" + "\n".join(new_rows) + html[insert_pos:]
-
-    total = len(existing_ids) + len(new_rows)
+    # 同步更新網頁上所有顯示總數嘅地方（例如 97 -> 96 或 98）
+    total = len(new_block_lines)
     updated_html = re.sub(
         r"WORKS.*?(\d+)\s*條真實作品",
         f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
         updated_html
     )
+    updated_html = re.sub(
+        r"(\d+)\s*Reels",
+        f"{total} Reels",
+        updated_html
+    )
+    updated_html = re.sub(
+        r"瀏覽全部\s*(\d+)\s*條作品",
+        f"瀏覽全部 {total} 條作品",
+        updated_html
+    )
+    updated_html = re.sub(
+        r"作品集\s*(\d+)",
+        f"作品集 {total}",
+        updated_html
+    )
+    updated_html = re.sub(
+        r"Works\s*(\d+)",
+        f"Works {total}",
+        updated_html
+    )
+    updated_html = re.sub(
+        r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS",
+        f"VIMEO · {total} DIRECT LINKS",
+        updated_html
+    )
 
     with open(HTML_FILE, "w", encoding="utf-8") as f:
         f.write(updated_html)
-    print(f"Added {len(new_rows)} new video(s). Total: {total}")
+
+    print(f"Sync complete! Added: {added_count}, Removed: {removed_count}, Total: {total}")
 
 if __name__ == "__main__":
     main()
