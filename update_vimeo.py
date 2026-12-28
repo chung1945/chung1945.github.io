@@ -25,6 +25,7 @@ HIDE_UI_CSS = """<style id="auto-hide-ui">
   try { localStorage.clear(); } catch (e) {}
 
   function cleanPortfolioUI() {
+    // 1. 隱藏「其他精選」掣同舊提示文字
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.includes('其他精選')) {
         btn.style.display = 'none';
@@ -35,10 +36,24 @@ HIDE_UI_CSS = """<style id="auto-hide-ui">
         el.style.display = 'none';
       }
     });
+
+    // 2. 強制將頂部細字改為 Freelance Senior Commercial Colorist · Worldwide / Remote · 20+ Years
+    document.querySelectorAll('p, span, div').forEach(el => {
+      if (el.children.length === 0 && el.textContent.toUpperCase().includes('SENIOR COMMERCIAL COLORIST') && el.textContent.toUpperCase().includes('HONG KONG')) {
+        el.textContent = 'FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS';
+      }
+    });
+
+    // 3. 隱藏「定義商業質感」後面粒黃色裝飾圓點
+    document.querySelectorAll('h1 span, h2 span').forEach(sp => {
+      if (sp.textContent.trim() === '.' || sp.textContent.trim() === '·') {
+        sp.style.display = 'none';
+      }
+    });
   }
   document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
-  setTimeout(cleanPortfolioUI, 300);
-  setTimeout(cleanPortfolioUI, 1000);
+  setTimeout(cleanPortfolioUI, 200);
+  setTimeout(cleanPortfolioUI, 800);
 </script>"""
 
 def fetch_all_vimeo_videos():
@@ -89,4 +104,73 @@ def main():
     if not match:
         raise RuntimeError("RAW_VIDEOS block not found in index.html")
 
-    prefix, block
+    prefix, block_content, suffix = match.group(1), match.group(2), match.group(3)
+
+    existing_rows = {}
+    for line in block_content.splitlines():
+        s = line.strip().rstrip(",")
+        if s.startswith("[") and s.endswith("]"):
+            try:
+                row = json.loads(s)
+                if len(row) >= 7:
+                    existing_rows[str(row[0])] = row
+            except Exception:
+                pass
+
+    vimeo_list = fetch_all_vimeo_videos()
+    if not vimeo_list:
+        raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
+
+    new_rows = []
+    added_count = 0
+    for v in vimeo_list:
+        vid = v["id"]
+        if vid in existing_rows:
+            row = existing_rows[vid]
+            row[6] = bool(v["featured"])
+            new_rows.append(row)
+        else:
+            cat = guess_category(v["name"])
+            new_rows.append([vid, v["name"], v["name"], cat, v["duration"], "", bool(v["featured"]), False])
+            added_count += 1
+
+    new_rows.sort(key=lambda r: int(r[0]), reverse=True)
+
+    new_block = "\n" + ",\n".join("      " + json.dumps(r, ensure_ascii=False) for r in new_rows)
+    updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
+
+    updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
+    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
+    if "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f"{HIDE_UI_CSS}\n</head>", 1)
+
+    total = len(new_rows)
+    feat_total = sum(1 for r in new_rows if r[6])
+    updated_html = re.sub(
+        r"WORKS.*?(\d+)\s*條真實作品",
+        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
+        updated_html
+    )
+    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
+    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
+    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
+    updated_html = re.sub(r"Works\s*(\d+)", f"Works {total}", updated_html)
+    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
+    updated_html = re.sub(
+        r"Senior Commercial Colorist\s*(?:·|&middot;)\s*Hong Kong\s*(?:·|&middot;)\s*20\+\s*Years",
+        "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
+        updated_html,
+        flags=re.IGNORECASE
+    )
+
+    if updated_html == html:
+        print(f"Already synced. Total: {total}, Featured: {feat_total}")
+        return
+
+    with open(HTML_FILE, "w", encoding="utf-8") as f:
+        f.write(updated_html)
+
+    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}")
+
+if __name__ == "__main__":
+    main()
