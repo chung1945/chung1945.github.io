@@ -125,15 +125,11 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(242,239,233,0.28); }
   </style>
 <style id="auto-hide-ui">
-  /* 隱藏卡片右上角星星編輯掣，改由 Vimeo Tag 統一控制 */
   button[title*="精選"],
   button[aria-label*="精選"],
   button[onclick*="toggleStar"],
   button[onclick*="toggleFeatured"],
-  .star-btn {
-    display: none !important;
-  }
-  /* 隱藏「其他精選」掣（無論佢內部 data-cat 叫咩名） */
+  .star-btn,
   button[data-cat="untitled"],
   button[data-filter="untitled"],
   button[data-cat="other"],
@@ -143,7 +139,8 @@
   }
 </style>
 <script id="auto-hide-script">
-  // 頁面載入後自動按文字搵出並隱藏「其他精選」掣同舊嘅星星提示文字
+  try { localStorage.clear(); } catch (e) {}
+
   function cleanPortfolioUI() {
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.includes('其他精選')) {
@@ -625,7 +622,7 @@
       ["1140288030", "Shiseido Hoilday EL 2025", "Shiseido Holiday EL 2025", "beauty", "", "Edan", false, false],
       ["1140287759", "Shiseido Hoilday IC 2025", "Shiseido Holiday IC 2025", "beauty", "", "Ian", false, false],
       ["1133761295", "Visa x Tatler Joyce infinity", "Visa x Tatler Joyce Infinity", "tech", "", "Joyce", false, false],
-      ["1130446650", 'House Muse 瑧博" Sales Video', "House Muse 瑧博 Sales Video", "property", "", "", false, false],
+      ["1130446650", "House Muse 瑧博\" Sales Video", "House Muse 瑧博\" Sales Video", "property", "02:45", "", false, false],
       ["1130444892", "Mentholatum x Nancy 15s", "Mentholatum x Nancy 15s", "beauty", "00:15", "Nancy", false, false],
       ["1120778079", "Holdbody Liver 30s", "Holdbody Liver 30s", "beauty", "00:30", "", false, false],
       ["1118313605", "HangSeng MV", "HangSeng MV", "mv", "", "", false, false],
