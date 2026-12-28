@@ -22,13 +22,7 @@ HIDE_UI_CSS = """<style id="auto-hide-ui">
   }
 </style>
 <script id="auto-hide-script">
-  try {
-    Object.keys(localStorage).forEach(k => {
-      if (k.toLowerCase().includes('star') || k.toLowerCase().includes('feat') || k.toLowerCase().includes('fav')) {
-        localStorage.removeItem(k);
-      }
-    });
-  } catch (e) {}
+  try { localStorage.clear(); } catch (e) {}
 
   function cleanPortfolioUI() {
     document.querySelectorAll('button').forEach(btn => {
@@ -97,13 +91,67 @@ def main():
 
     prefix, block_content, suffix = match.group(1), match.group(2), match.group(3)
 
-    existing_lines = {}
+    # 用 JSON 解析每一行，確保 100% 準確改到第 7 欄 (featured)
+    existing_rows = {}
     for line in block_content.splitlines():
-        m_id = re.search(r'\["(\d+)",', line)
-        if m_id:
-            existing_lines[m_id.group(1)] = line.rstrip(",")
+        s = line.strip().rstrip(",")
+        if s.startswith("[") and s.endswith("]"):
+            try:
+                row = json.loads(s)
+                if len(row) >= 7:
+                    existing_rows[str(row[0])] = row
+            except Exception:
+                pass
 
     vimeo_list = fetch_all_vimeo_videos()
-
     if not vimeo_list:
-        raise RuntimeError
+        raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
+
+    new_rows = []
+    added_count = 0
+    for v in vimeo_list:
+        vid = v["id"]
+        if vid in existing_rows:
+            row = existing_rows[vid]
+            row[6] = bool(v["featured"])  # 強制覆寫：有 featured tag 先係 true，冇就 false
+            new_rows.append(row)
+        else:
+            cat = guess_category(v["name"])
+            new_rows.append([vid, v["name"], v["name"], cat, v["duration"], "", bool(v["featured"]), False])
+            added_count += 1
+
+    # 按 Vimeo ID 由大到小排序（最新上傳排最前）
+    new_rows.sort(key=lambda r: int(r[0]), reverse=True)
+
+    new_block = "\n" + ",\n".join("      " + json.dumps(r, ensure_ascii=False) for r in new_rows)
+    updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
+
+    updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
+    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
+    if "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f"{HIDE_UI_CSS}\n</head>", 1)
+
+    total = len(new_rows)
+    feat_total = sum(1 for r in new_rows if r[6])
+    updated_html = re.sub(
+        r"WORKS.*?(\d+)\s*條真實作品",
+        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
+        updated_html
+    )
+    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
+    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
+    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
+    updated_html = re.sub(r"Works\s*(\d+)", f"Works {total}", updated_html)
+    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
+
+    if updated_html == html:
+        print(f"Already synced. Total: {total}, Featured: {feat_total}")
+        return
+
+    with open(HTML_FILE, "w", encoding="utf-8") as f:
+        f.write(updated_html)
+
+    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}")
+
+if __name__ == "__main__":
+    main()
