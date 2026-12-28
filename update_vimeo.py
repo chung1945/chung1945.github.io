@@ -8,15 +8,11 @@ USER_ID = "user14515180"
 HTML_FILE = "index.html"
 
 HIDE_UI_CSS = """<style id="auto-hide-ui">
-  /* 隱藏卡片右上角星星編輯掣，改由 Vimeo Tag 統一控制 */
   button[title*="精選"],
   button[aria-label*="精選"],
   button[onclick*="toggleStar"],
   button[onclick*="toggleFeatured"],
-  .star-btn {
-    display: none !important;
-  }
-  /* 隱藏「其他精選」掣（無論佢內部 data-cat 叫咩名） */
+  .star-btn,
   button[data-cat="untitled"],
   button[data-filter="untitled"],
   button[data-cat="other"],
@@ -26,7 +22,14 @@ HIDE_UI_CSS = """<style id="auto-hide-ui">
   }
 </style>
 <script id="auto-hide-script">
-  // 頁面載入後自動按文字搵出並隱藏「其他精選」掣同舊嘅星星提示文字
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (k.toLowerCase().includes('star') || k.toLowerCase().includes('feat') || k.toLowerCase().includes('fav')) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (e) {}
+
   function cleanPortfolioUI() {
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.includes('其他精選')) {
@@ -103,56 +106,4 @@ def main():
     vimeo_list = fetch_all_vimeo_videos()
 
     if not vimeo_list:
-        raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
-
-    new_block_lines = []
-    added_count = 0
-    for v in vimeo_list:
-        vid = v["id"]
-        feat_str = "true" if v["featured"] else "false"
-        if vid in existing_lines:
-            line = existing_lines[vid]
-            line = re.sub(r',\s*(true|false),\s*(true|false)\]\s*$', rf', {feat_str}, \2]', line)
-            new_block_lines.append(line)
-        else:
-            cat = guess_category(v["name"])
-            safe_title = v["name"].replace('"', '\\"')
-            row = f'      ["{vid}", "{safe_title}", "{safe_title}", "{cat}", "{v["duration"]}", "", {feat_str}, false]'
-            new_block_lines.append(row)
-            added_count += 1
-
-    new_block_lines.sort(key=lambda s: int(re.search(r'\["(\d+)",', s).group(1)), reverse=True)
-
-    new_block = "\n" + ",\n".join(new_block_lines)
-    updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
-
-    # 移除舊嘅 auto-hide-ui / auto-hide-script，再插入最新版本
-    updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
-    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
-    if "</head>" in updated_html:
-        updated_html = updated_html.replace("</head>", f"{HIDE_UI_CSS}\n</head>", 1)
-
-    total = len(new_block_lines)
-    updated_html = re.sub(
-        r"WORKS.*?(\d+)\s*條真實作品",
-        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
-        updated_html
-    )
-    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
-    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
-    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
-    updated_html = re.sub(r"Works\s*(\d+)", f"Works {total}", updated_html)
-    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
-
-    if updated_html == html:
-        print("Already synced. No changes needed.")
-        return
-
-    with open(HTML_FILE, "w", encoding="utf-8") as f:
-        f.write(updated_html)
-
-    feat_total = sum(1 for v in vimeo_list if v["featured"])
-    print(f"Sync complete! Total: {total} (Added: {added_count}, Featured: {feat_total})")
-
-if __name__ == "__main__":
-    main()
+        raise RuntimeError
