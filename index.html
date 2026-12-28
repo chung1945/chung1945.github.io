@@ -125,12 +125,6 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(242,239,233,0.28); }
   </style>
 <style id="auto-hide-ui">
-  /* 隱藏「其他精選」分類掣 */
-  button[data-cat="untitled"],
-  button[data-filter="untitled"],
-  .filter-btn[data-cat="untitled"] {
-    display: none !important;
-  }
   /* 隱藏卡片右上角星星編輯掣，改由 Vimeo Tag 統一控制 */
   button[title*="精選"],
   button[aria-label*="精選"],
@@ -139,7 +133,33 @@
   .star-btn {
     display: none !important;
   }
+  /* 隱藏「其他精選」掣（無論佢內部 data-cat 叫咩名） */
+  button[data-cat="untitled"],
+  button[data-filter="untitled"],
+  button[data-cat="other"],
+  button[data-filter="other"],
+  .auto-hidden-btn {
+    display: none !important;
+  }
 </style>
+<script id="auto-hide-script">
+  // 頁面載入後自動按文字搵出並隱藏「其他精選」掣同舊嘅星星提示文字
+  function cleanPortfolioUI() {
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.textContent.includes('其他精選')) {
+        btn.style.display = 'none';
+      }
+    });
+    document.querySelectorAll('p, span, div').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('按卡片右上角') && el.textContent.includes('精選大舞台')) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
+  setTimeout(cleanPortfolioUI, 300);
+  setTimeout(cleanPortfolioUI, 1000);
+</script>
 </head>
 <body class="bg-obsidian text-alabaster selection:bg-amberdi/30 selection:text-alabaster">
 
