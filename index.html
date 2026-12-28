@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHUNG CHOW — Senior Commercial Colorist · 97 Works</title>
+  <title>CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · 268 Works</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -142,7 +142,6 @@
   try { localStorage.clear(); } catch (e) {}
 
   function cleanPortfolioUI() {
-    // 1. 隱藏「其他精選」掣同舊提示文字
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.includes('其他精選')) {
         btn.style.display = 'none';
@@ -153,15 +152,11 @@
         el.style.display = 'none';
       }
     });
-
-    // 2. 強制將頂部細字改為 Freelance Senior Commercial Colorist · Worldwide / Remote · 20+ Years
     document.querySelectorAll('p, span, div').forEach(el => {
       if (el.children.length === 0 && el.textContent.toUpperCase().includes('SENIOR COMMERCIAL COLORIST') && el.textContent.toUpperCase().includes('HONG KONG')) {
         el.textContent = 'FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS';
       }
     });
-
-    // 3. 隱藏「定義商業質感」後面粒黃色裝飾圓點
     document.querySelectorAll('h1 span, h2 span').forEach(sp => {
       if (sp.textContent.trim() === '.' || sp.textContent.trim() === '·') {
         sp.style.display = 'none';
@@ -391,7 +386,7 @@
 
         <!-- Results Counter -->
         <div class="flex items-center justify-between font-mono text-[11px] text-ash mb-6">
-          <span id="results-count">24 WORKS</span>
+          <span id="results-count">268 Works</span>
           <div class="flex items-center gap-4">
             <span class="hidden sm:inline text-ash/70" data-i18n="star_hint">按卡片右上角 ★ 可加入/移出精選大舞台（自動儲存於此瀏覽器）</span>
             <a href="https://vimeo.com/user14515180" target="_blank" rel="noopener noreferrer" class="hover:text-amberdi transition">
@@ -981,7 +976,7 @@
         stat_exp: "HK Commercial DI",
         stat_pipe: "Color Managed",
         stat_loc: "Suite & On-Site",
-        hero_cta_works: "Browse All 97 Works",
+        hero_cta_works: "Browse All 268 Works",
         hero_cta_book: "Contact",
         hero_mode_label: "Featured Stage (5 random picks from starred works · click ★ on cards)",
         shuffle_hero: "Shuffle 5",
