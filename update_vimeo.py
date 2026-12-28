@@ -8,12 +8,6 @@ USER_ID = "user14515180"
 HTML_FILE = "index.html"
 
 HIDE_UI_CSS = """<style id="auto-hide-ui">
-  /* 隱藏「其他精選」分類掣 */
-  button[data-cat="untitled"],
-  button[data-filter="untitled"],
-  .filter-btn[data-cat="untitled"] {
-    display: none !important;
-  }
   /* 隱藏卡片右上角星星編輯掣，改由 Vimeo Tag 統一控制 */
   button[title*="精選"],
   button[aria-label*="精選"],
@@ -22,7 +16,33 @@ HIDE_UI_CSS = """<style id="auto-hide-ui">
   .star-btn {
     display: none !important;
   }
-</style>"""
+  /* 隱藏「其他精選」掣（無論佢內部 data-cat 叫咩名） */
+  button[data-cat="untitled"],
+  button[data-filter="untitled"],
+  button[data-cat="other"],
+  button[data-filter="other"],
+  .auto-hidden-btn {
+    display: none !important;
+  }
+</style>
+<script id="auto-hide-script">
+  // 頁面載入後自動按文字搵出並隱藏「其他精選」掣同舊嘅星星提示文字
+  function cleanPortfolioUI() {
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.textContent.includes('其他精選')) {
+        btn.style.display = 'none';
+      }
+    });
+    document.querySelectorAll('p, span, div').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('按卡片右上角') && el.textContent.includes('精選大舞台')) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
+  setTimeout(cleanPortfolioUI, 300);
+  setTimeout(cleanPortfolioUI, 1000);
+</script>"""
 
 def fetch_all_vimeo_videos():
     videos = []
@@ -39,7 +59,6 @@ def fetch_all_vimeo_videos():
             name = item.get("name", "").strip()
             dur_sec = item.get("duration", 0)
             dur_str = f"{dur_sec//60:02d}:{dur_sec%60:02d}" if dur_sec else ""
-            # 讀取 Vimeo 影片嘅 Tags，只要有 featured 或 精選 就設為精選
             tags = [t.get("name", "").strip().lower() for t in item.get("tags", [])]
             is_featured = any(t in ("featured", "精選") for t in tags)
             videos.append({
@@ -102,14 +121,15 @@ def main():
             new_block_lines.append(row)
             added_count += 1
 
-    # 永遠按 Vimeo ID 由大到小排序（最新上傳排最前）
     new_block_lines.sort(key=lambda s: int(re.search(r'\["(\d+)",', s).group(1)), reverse=True)
 
     new_block = "\n" + ",\n".join(new_block_lines)
     updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
 
-    # 自動插入隱藏星星掣同「其他精選」嘅 CSS（如果未插過）
-    if 'id="auto-hide-ui"' not in updated_html and "</head>" in updated_html:
+    # 移除舊嘅 auto-hide-ui / auto-hide-script，再插入最新版本
+    updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
+    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
+    if "</head>" in updated_html:
         updated_html = updated_html.replace("</head>", f"{HIDE_UI_CSS}\n</head>", 1)
 
     total = len(new_block_lines)
