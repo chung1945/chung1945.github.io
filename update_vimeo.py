@@ -54,7 +54,6 @@ def main():
 
     prefix, block_content, suffix = match.group(1), match.group(2), match.group(3)
 
-    # 讀取現有每一行影片，保留原本嘅分類、精選狀態同顯示標題
     existing_lines = {}
     for line in block_content.splitlines():
         m_id = re.search(r'\["(\d+)",', line)
@@ -63,7 +62,6 @@ def main():
 
     vimeo_list = fetch_all_vimeo_videos()
 
-    # 安全檢查：防止 API 異常時誤刪全部影片
     if not vimeo_list:
         raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
 
@@ -80,53 +78,32 @@ def main():
             new_block_lines.append(row)
             added_count += 1
 
-    live_ids = {v["id"] for v in vimeo_list}
-    removed_count = len(set(existing_lines.keys()) - live_ids)
-
-    if added_count == 0 and removed_count == 0:
-        print("No changes detected. Portfolio is already in sync.")
-        return
+    # 永遠按 Vimeo ID 由大到小排序（最新上傳排最前）
+    new_block_lines.sort(key=lambda s: int(re.search(r'\["(\d+)",', s).group(1)), reverse=True)
 
     new_block = "\n" + ",\n".join(new_block_lines)
     updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
 
-    # 同步更新網頁上所有顯示總數嘅地方（例如 97 -> 96 或 98）
     total = len(new_block_lines)
     updated_html = re.sub(
         r"WORKS.*?(\d+)\s*條真實作品",
         f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
         updated_html
     )
-    updated_html = re.sub(
-        r"(\d+)\s*Reels",
-        f"{total} Reels",
-        updated_html
-    )
-    updated_html = re.sub(
-        r"瀏覽全部\s*(\d+)\s*條作品",
-        f"瀏覽全部 {total} 條作品",
-        updated_html
-    )
-    updated_html = re.sub(
-        r"作品集\s*(\d+)",
-        f"作品集 {total}",
-        updated_html
-    )
-    updated_html = re.sub(
-        r"Works\s*(\d+)",
-        f"Works {total}",
-        updated_html
-    )
-    updated_html = re.sub(
-        r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS",
-        f"VIMEO · {total} DIRECT LINKS",
-        updated_html
-    )
+    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
+    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
+    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
+    updated_html = re.sub(r"Works\s*(\d+)", f"Works {total}", updated_html)
+    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
+
+    if updated_html == html:
+        print("Already sorted and in sync. No changes needed.")
+        return
 
     with open(HTML_FILE, "w", encoding="utf-8") as f:
         f.write(updated_html)
 
-    print(f"Sync complete! Added: {added_count}, Removed: {removed_count}, Total: {total}")
+    print(f"Sync & sort complete! Total: {total} (Added: {added_count})")
 
 if __name__ == "__main__":
     main()
