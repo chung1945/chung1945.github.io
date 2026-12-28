@@ -7,6 +7,23 @@ TOKEN = os.environ["VIMEO_TOKEN"]
 USER_ID = "user14515180"
 HTML_FILE = "index.html"
 
+HIDE_UI_CSS = """<style id="auto-hide-ui">
+  /* 隱藏「其他精選」分類掣 */
+  button[data-cat="untitled"],
+  button[data-filter="untitled"],
+  .filter-btn[data-cat="untitled"] {
+    display: none !important;
+  }
+  /* 隱藏卡片右上角星星編輯掣，改由 Vimeo Tag 統一控制 */
+  button[title*="精選"],
+  button[aria-label*="精選"],
+  button[onclick*="toggleStar"],
+  button[onclick*="toggleFeatured"],
+  .star-btn {
+    display: none !important;
+  }
+</style>"""
+
 def fetch_all_vimeo_videos():
     videos = []
     url = f"https://api.vimeo.com/users/{USER_ID}/videos?per_page=100&sort=date&direction=desc"
@@ -75,7 +92,6 @@ def main():
         vid = v["id"]
         feat_str = "true" if v["featured"] else "false"
         if vid in existing_lines:
-            # 保留原本分類與標題，但自動按 Vimeo Tag 更新精選狀態 (featured)
             line = existing_lines[vid]
             line = re.sub(r',\s*(true|false),\s*(true|false)\]\s*$', rf', {feat_str}, \2]', line)
             new_block_lines.append(line)
@@ -91,6 +107,10 @@ def main():
 
     new_block = "\n" + ",\n".join(new_block_lines)
     updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
+
+    # 自動插入隱藏星星掣同「其他精選」嘅 CSS（如果未插過）
+    if 'id="auto-hide-ui"' not in updated_html and "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f"{HIDE_UI_CSS}\n</head>", 1)
 
     total = len(new_block_lines)
     updated_html = re.sub(
