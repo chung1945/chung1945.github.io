@@ -22,10 +22,14 @@ def fetch_all_vimeo_videos():
             name = item.get("name", "").strip()
             dur_sec = item.get("duration", 0)
             dur_str = f"{dur_sec//60:02d}:{dur_sec%60:02d}" if dur_sec else ""
+            # 讀取 Vimeo 影片嘅 Tags，只要有 featured 或 精選 就設為精選
+            tags = [t.get("name", "").strip().lower() for t in item.get("tags", [])]
+            is_featured = any(t in ("featured", "精選") for t in tags)
             videos.append({
                 "id": vid,
                 "name": name,
-                "duration": dur_str
+                "duration": dur_str,
+                "featured": is_featured
             })
         next_page = data.get("paging", {}).get("next")
         url = f"https://api.vimeo.com{next_page}" if next_page else None
@@ -69,12 +73,16 @@ def main():
     added_count = 0
     for v in vimeo_list:
         vid = v["id"]
+        feat_str = "true" if v["featured"] else "false"
         if vid in existing_lines:
-            new_block_lines.append(existing_lines[vid])
+            # 保留原本分類與標題，但自動按 Vimeo Tag 更新精選狀態 (featured)
+            line = existing_lines[vid]
+            line = re.sub(r',\s*(true|false),\s*(true|false)\]\s*$', rf', {feat_str}, \2]', line)
+            new_block_lines.append(line)
         else:
             cat = guess_category(v["name"])
             safe_title = v["name"].replace('"', '\\"')
-            row = f'      ["{vid}", "{safe_title}", "{safe_title}", "{cat}", "{v["duration"]}", "", false, false]'
+            row = f'      ["{vid}", "{safe_title}", "{safe_title}", "{cat}", "{v["duration"]}", "", {feat_str}, false]'
             new_block_lines.append(row)
             added_count += 1
 
@@ -97,13 +105,14 @@ def main():
     updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
 
     if updated_html == html:
-        print("Already sorted and in sync. No changes needed.")
+        print("Already synced. No changes needed.")
         return
 
     with open(HTML_FILE, "w", encoding="utf-8") as f:
         f.write(updated_html)
 
-    print(f"Sync & sort complete! Total: {total} (Added: {added_count})")
+    feat_total = sum(1 for v in vimeo_list if v["featured"])
+    print(f"Sync complete! Total: {total} (Added: {added_count}, Featured: {feat_total})")
 
 if __name__ == "__main__":
     main()
