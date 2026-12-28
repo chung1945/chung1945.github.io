@@ -142,6 +142,7 @@
   try { localStorage.clear(); } catch (e) {}
 
   function cleanPortfolioUI() {
+    // 1. 隱藏「其他精選」掣同舊提示文字
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.includes('其他精選')) {
         btn.style.display = 'none';
@@ -152,10 +153,24 @@
         el.style.display = 'none';
       }
     });
+
+    // 2. 強制將頂部細字改為 Freelance Senior Commercial Colorist · Worldwide / Remote · 20+ Years
+    document.querySelectorAll('p, span, div').forEach(el => {
+      if (el.children.length === 0 && el.textContent.toUpperCase().includes('SENIOR COMMERCIAL COLORIST') && el.textContent.toUpperCase().includes('HONG KONG')) {
+        el.textContent = 'FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS';
+      }
+    });
+
+    // 3. 隱藏「定義商業質感」後面粒黃色裝飾圓點
+    document.querySelectorAll('h1 span, h2 span').forEach(sp => {
+      if (sp.textContent.trim() === '.' || sp.textContent.trim() === '·') {
+        sp.style.display = 'none';
+      }
+    });
   }
   document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
-  setTimeout(cleanPortfolioUI, 300);
-  setTimeout(cleanPortfolioUI, 1000);
+  setTimeout(cleanPortfolioUI, 200);
+  setTimeout(cleanPortfolioUI, 800);
 </script>
 </head>
 <body class="bg-obsidian text-alabaster selection:bg-amberdi/30 selection:text-alabaster">
@@ -238,7 +253,7 @@
               <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-amberdi">CHUNG CHOW</span>
               <span class="h-[1px] w-8 bg-amberdi/50"></span>
               <span class="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] text-ash uppercase" data-i18n="hero_sublabel">
-                SENIOR COMMERCIAL COLORIST · HONG KONG · 20+ YEARS
+                FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS
               </span>
             </div>
             <h1 class="font-display font-bold tracking-[-0.03em] leading-[1.02] text-[clamp(2.5rem,6.4vw,5.25rem)] text-alabaster">
@@ -621,7 +636,7 @@
       ["1140288281", "Shiseido Hoilday AL 2025", "Shiseido Holiday AL 2025", "beauty", "", "Anson Lo", false, false],
       ["1140288030", "Shiseido Hoilday EL 2025", "Shiseido Holiday EL 2025", "beauty", "", "Edan", false, false],
       ["1140287759", "Shiseido Hoilday IC 2025", "Shiseido Holiday IC 2025", "beauty", "", "Ian", false, false],
-      ["1133761295", "Visa x Tatler Joyce infinity", "Visa x Tatler Joyce Infinity", "tech", "", "Joyce", false, false],
+      ["1133761295", "Visa x Tatler Joyce infinity", "Visa x Tatler Joyce Infinity", "tech", "", "Joyce", true, false],
       ["1130446650", "House Muse 瑧博\" Sales Video", "House Muse 瑧博\" Sales Video", "property", "02:45", "", false, false],
       ["1130444892", "Mentholatum x Nancy 15s", "Mentholatum x Nancy 15s", "beauty", "00:15", "Nancy", false, false],
       ["1120778079", "Holdbody Liver 30s", "Holdbody Liver 30s", "beauty", "00:30", "", false, false],
@@ -933,7 +948,7 @@
         nav_works: "作品集 268",
         nav_book: "聯絡方法",
         nav_book_btn: "聯絡方法",
-        hero_sublabel: "SENIOR COMMERCIAL COLORIST · HONG KONG · 20+ YEARS",
+        hero_sublabel: "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
         hero_h1_top: "塑造畫面情緒",
         hero_h1_bottom: "光影之間，定義商業質感<span class='text-amberdi'>.</span>",
         stat_reels: "官方 Vimeo 連結",
@@ -959,7 +974,7 @@
         nav_works: "Works 268",
         nav_book: "Contact",
         nav_book_btn: "Contact",
-        hero_sublabel: "SENIOR COMMERCIAL COLORIST · HONG KONG · 20+ YEARS",
+        hero_sublabel: "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
         hero_h1_top: "Grading emotion",
         hero_h1_bottom: "in every frame<span class='text-amberdi'>.</span>",
         stat_reels: "Real Vimeo Links",
