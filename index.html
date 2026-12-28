@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHUNG CHOW — Senior Commercial Colorist · 97 Works</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070709',
+            surface: '#0E0E13',
+            card: '#121218',
+            alabaster: '#F2EFE9',
+            ash: '#8D8981',
+            amberdi: '#E0A354',
+            tealdi: '#4FA5B5',
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'Noto Sans TC', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            sans: ['Noto Sans TC', 'Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #0E0E13;
+      --card: #121218;
+      --hairline: rgba(242, 239, 233, 0.09);
+      --alabaster: #F2EFE9;
+      --ash: #8D8981;
+      --amber: #E0A354;
+      --teal: #4FA5B5;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--alabaster);
+      font-family: 'Noto Sans TC', 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle Film Grain Overlay */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Hairline utility borders */
+    .hairline { border-color: var(--hairline); }
+    .hairline-b { border-bottom: 1px solid var(--hairline); }
+    .hairline-t { border-top: 1px solid var(--hairline); }
+    .hairline-box { border: 1px solid var(--hairline); }
+
+    /* Drifting grading-suite ambient glows */
+    @keyframes driftAmber {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.22; }
+      50% { transform: translate(4%, -4%) scale(1.06); opacity: 0.28; }
+    }
+    @keyframes driftTeal {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.16; }
+      50% { transform: translate(-4%, 4%) scale(1.08); opacity: 0.22; }
+    }
+    .glow-amber {
+      background: radial-gradient(circle, rgba(224,163,84,0.34) 0%, rgba(224,163,84,0) 70%);
+      animation: driftAmber 18s ease-in-out infinite;
+    }
+    .glow-teal {
+      background: radial-gradient(circle, rgba(79,165,181,0.28) 0%, rgba(79,165,181,0) 70%);
+      animation: driftTeal 22s ease-in-out infinite;
+    }
+
+    /* Category darkroom slate gradients (refined fallback posters) */
+    .slate-beauty    { background: linear-gradient(135deg, #1A1512 0%, #2C2119 48%, #100E0F 100%); }
+    .slate-tech      { background: linear-gradient(135deg, #0D1418 0%, #14262E 52%, #090B0F 100%); }
+    .slate-mv        { background: linear-gradient(135deg, #1A1016 0%, #2E1520 50%, #0C090D 100%); }
+    .slate-property  { background: linear-gradient(135deg, #13161B 0%, #222933 52%, #0B0D10 100%); }
+    .slate-lifestyle { background: linear-gradient(135deg, #1B150E 0%, #302414 52%, #0E0C0A 100%); }
+    .slate-archive   { background: linear-gradient(135deg, #141418 0%, #1E1E24 52%, #0A0A0D 100%); }
+
+    /* Brand marquee animation */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 42s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070709; }
+    ::-webkit-scrollbar-thumb { background: rgba(242,239,233,0.14); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(242,239,233,0.28); }
+  </style>
+</head>
+<body class="bg-obsidian text-alabaster selection:bg-amberdi/30 selection:text-alabaster">
+
+  <!-- Film Grain Overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Subtle Viewfinder Corner Crop-Marks -->
+  <div class="pointer-events-none fixed inset-3 z-40 hidden sm:block" aria-hidden="true">
+    <div class="absolute top-0 left-0 w-4 h-4 border-t border-l border-white/15"></div>
+    <div class="absolute top-0 right-0 w-4 h-4 border-t border-r border-white/15"></div>
+    <div class="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-white/15"></div>
+    <div class="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-white/15"></div>
+  </div>
+
+  <!-- Fixed Frosted-Glass Navigation Header -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-obsidian/80 backdrop-blur-xl hairline-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Wordmark + Pulsing Availability + Live 24fps Timecode -->
+      <a href="#top" class="flex items-center gap-3 group shrink-0">
+        <span class="font-display font-bold tracking-[0.18em] text-sm sm:text-base text-alabaster group-hover:text-white transition">CHUNG CHOW</span>
+        <span class="relative flex h-2 w-2" title="Available for contact">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amberdi opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-amberdi"></span>
+        </span>
+        <span id="live-timecode" class="hidden md:inline-block font-mono text-[11px] tracking-widest text-ash tabular-nums border-l hairline pl-3">
+          TC 00:00:00:00
+        </span>
+      </a>
+
+      <!-- Center: Anchor Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 text-xs tracking-wider text-ash">
+        <a href="#showreel" class="hover:text-alabaster transition" data-i18n="nav_showreel">Showreel</a>
+        <a href="#works" class="hover:text-alabaster transition" data-i18n="nav_works">作品集 97</a>
+        <a href="#book" class="hover:text-alabaster transition" data-i18n="nav_book">聯絡方法</a>
+      </nav>
+
+      <!-- Right: Language Toggle & Contact CTA -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="lang-toggle" type="button"
+          class="font-mono text-[11px] tracking-wider px-2.5 py-1.5 rounded-full hairline-box bg-surface/80 hover:border-white/25 text-alabaster transition"
+          aria-label="Toggle Language">
+          <span id="lang-zh" class="text-alabaster font-medium">繁</span><span class="text-ash/50 mx-1">/</span><span id="lang-en" class="text-ash">EN</span>
+        </button>
+
+        <a href="#book"
+          class="hidden sm:inline-flex items-center font-medium text-xs tracking-wide px-4 py-1.5 rounded-full bg-alabaster text-obsidian hover:bg-white transition"
+          data-i18n="nav_book_btn">
+          聯絡方法
+        </a>
+
+        <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg hairline-box text-alabaster hover:bg-card transition" aria-label="Menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-surface/95 backdrop-blur-xl hairline-t px-4 py-4 space-y-2">
+      <a href="#showreel" class="mobile-nav-link block py-2 text-sm text-ash hover:text-alabaster transition" data-i18n="nav_showreel">Showreel</a>
+      <a href="#works" class="mobile-nav-link block py-2 text-sm text-ash hover:text-alabaster transition" data-i18n="nav_works">作品集 97</a>
+      <a href="#book" class="mobile-nav-link block py-2 text-sm text-amberdi font-medium" data-i18n="nav_book">聯絡方法</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- SECTION 1: Asymmetric Hero & Direct Vimeo Showreel Stage -->
+    <section id="showreel" class="relative pt-24 pb-12 sm:pt-28 sm:pb-16 px-4 sm:px-6 lg:px-10 overflow-hidden">
+      <!-- Ambient tungsten & teal washes -->
+      <div class="pointer-events-none absolute -top-24 -left-24 w-[60vw] max-w-[740px] h-[60vw] max-h-[740px] rounded-full glow-amber blur-[95px]"></div>
+      <div class="pointer-events-none absolute bottom-0 -right-24 w-[55vw] max-w-[680px] h-[55vw] max-h-[680px] rounded-full glow-teal blur-[105px]"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto">
+        <!-- Asymmetric Editorial Intro -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end mb-10 sm:mb-12">
+          <div class="lg:col-span-8 reveal">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
+              <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-amberdi">CHUNG CHOW</span>
+              <span class="h-[1px] w-8 bg-amberdi/50"></span>
+              <span class="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] text-ash uppercase" data-i18n="hero_sublabel">
+                SENIOR COMMERCIAL COLORIST · HONG KONG · 20+ YEARS
+              </span>
+            </div>
+            <h1 class="font-display font-bold tracking-[-0.03em] leading-[1.02] text-[clamp(2.5rem,6.4vw,5.25rem)] text-alabaster">
+              <span data-i18n="hero_h1_top">塑造畫面情緒</span>
+              <span class="block font-serif italic font-normal text-alabaster/90 text-[clamp(2.2rem,5.4vw,4.5rem)] mt-1" data-i18n="hero_h1_bottom">
+                光影之間，定義商業質感<span class="text-amberdi">.</span>
+              </span>
+            </h1>
+          </div>
+
+          <div class="lg:col-span-4 reveal space-y-5">
+            <!-- Concise Stats Strip -->
+            <div class="grid grid-cols-2 gap-3 font-mono text-[11px]">
+              <div class="p-3 rounded-xl bg-surface/80 hairline-box">
+                <div class="text-alabaster text-sm font-semibold">97 Reels</div>
+                <div class="text-ash text-[10px] tracking-wider" data-i18n="stat_reels">官方 Vimeo 連結</div>
+              </div>
+              <div class="p-3 rounded-xl bg-surface/80 hairline-box">
+                <div class="text-alabaster text-sm font-semibold">20+ Years</div>
+                <div class="text-ash text-[10px] tracking-wider" data-i18n="stat_exp">香港廣告調色</div>
+              </div>
+              <div class="p-3 rounded-xl bg-surface/80 hairline-box">
+                <div class="text-alabaster text-sm font-semibold">4K HDR / ACES</div>
+                <div class="text-ash text-[10px] tracking-wider" data-i18n="stat_pipe">廣播級色彩管理</div>
+              </div>
+              <div class="p-3 rounded-xl bg-surface/80 hairline-box">
+                <div class="text-alabaster text-sm font-semibold">Hong Kong</div>
+                <div class="text-ash text-[10px] tracking-wider" data-i18n="stat_loc">駐場及流動調色</div>
+              </div>
+            </div>
+
+            <!-- CTAs -->
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="#works"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-alabaster text-obsidian text-xs sm:text-sm font-medium hover:bg-white transition"
+                data-i18n="hero_cta_works">
+                瀏覽全部 97 條作品
+              </a>
+              <a href="#book"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full hairline-box bg-surface/60 text-alabaster text-xs sm:text-sm hover:bg-card hover:border-amberdi/50 transition"
+                data-i18n="hero_cta_book">
+                聯絡方法
+              </a>
+            </div>
+
+            <!-- Direct Contact Strip -->
+            <div class="pt-1 space-y-1.5 font-mono text-[11px] sm:text-xs text-ash">
+              <div class="flex items-center gap-2">
+                <span class="text-amberdi uppercase tracking-wider w-16 shrink-0">Email</span>
+                <a href="mailto:chowchung@gmail.com" class="text-alabaster hover:text-amberdi transition">chowchung@gmail.com</a>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-tealdi uppercase tracking-wider w-16 shrink-0">WhatsApp</span>
+                <a href="https://wa.me/85293596070" target="_blank" rel="noopener noreferrer" class="text-alabaster hover:text-tealdi transition">+852 93596070 ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16:9 Featured Showreel Stage (Direct Real Vimeo Playback) -->
+        <div class="reveal rounded-2xl overflow-hidden bg-surface hairline-box shadow-2xl">
+          <div id="hero-stage" class="relative w-full aspect-video bg-obsidian overflow-hidden">
+            <!-- Populated dynamically by renderHeroStage() -->
+          </div>
+        </div>
+
+        <!-- Horizontal 5-Flagship Hero Reel Switcher + Shuffle Button -->
+        <div class="reveal mt-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-ash uppercase">
+            <span class="text-amberdi">★</span>
+            <span id="hero-mode-label" data-i18n="hero_mode_label">大舞台精選（每次隨機抽取 5 條，按卡片右上角 ★ 自訂）</span>
+          </div>
+          <button id="shuffle-hero-btn" type="button"
+            class="font-mono text-[10px] px-3 py-1.5 rounded-full hairline-box bg-surface/80 text-ash hover:text-amberdi hover:border-amberdi/50 transition shrink-0">
+            ↻ <span data-i18n="shuffle_hero">隨機換一組</span>
+          </button>
+        </div>
+
+        <div id="hero-switcher" class="reveal mt-2.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Complete 97-Video Portfolio Archive -->
+    <section id="works" class="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-10 hairline-t">
+      <div class="max-w-7xl mx-auto">
+        <!-- Header & Sync Indicator -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 reveal">
+          <div>
+            <p class="font-mono text-[11px] tracking-[0.22em] text-amberdi uppercase mb-2">01 / COMPLETE VIMEO ARCHIVE</p>
+            <h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-alabaster">
+              WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 97 條真實作品</span>
+            </h2>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-[11px] px-3.5 py-2 rounded-full bg-surface hairline-box text-ash">
+            <span class="w-1.5 h-1.5 rounded-full bg-tealdi"></span>
+            <span id="vimeo-sync-status">VIMEO · 97 DIRECT LINKS</span>
+          </div>
+        </div>
+
+        <!-- Controls Bar: Search + View Switcher -->
+        <div class="reveal flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <!-- Category Filter Pills -->
+          <div id="filter-tabs" class="flex flex-wrap items-center gap-2">
+            <!-- Generated dynamically with live counts -->
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <!-- Instant Search Input -->
+            <div class="relative flex-1 sm:w-64 lg:w-72">
+              <svg class="w-3.5 h-3.5 text-ash absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input id="search-input" type="search"
+                placeholder="搜尋品牌、藝人、ID..."
+                class="w-full pl-9 pr-3 py-2 rounded-full bg-surface hairline-box text-xs text-alabaster placeholder-ash/70 focus:outline-none focus:border-amberdi/60 transition" />
+            </div>
+
+            <!-- View Switcher: Grid vs List -->
+            <div class="inline-flex rounded-full bg-surface hairline-box p-1 shrink-0" role="group" aria-label="View mode">
+              <button id="view-grid-btn" type="button"
+                class="px-3 py-1 rounded-full font-mono text-[10px] tracking-wider bg-alabaster text-obsidian transition"
+                title="Cinema Grid">
+                GRID
+              </button>
+              <button id="view-list-btn" type="button"
+                class="px-3 py-1 rounded-full font-mono text-[10px] tracking-wider text-ash hover:text-alabaster transition"
+                title="Index List">
+                LIST
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Counter -->
+        <div class="flex items-center justify-between font-mono text-[11px] text-ash mb-6">
+          <span id="results-count">24 WORKS</span>
+          <div class="flex items-center gap-4">
+            <span class="hidden sm:inline text-ash/70" data-i18n="star_hint">按卡片右上角 ★ 可加入/移出精選大舞台（自動儲存於此瀏覽器）</span>
+            <a href="https://vimeo.com/user14515180" target="_blank" rel="noopener noreferrer" class="hover:text-amberdi transition">
+              vimeo.com/user14515180 ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Cinema Grid View -->
+        <div id="works-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- Index List View (Razor-sharp Director's Slate Table) -->
+        <div id="works-list" class="hidden rounded-2xl overflow-hidden bg-surface hairline-box">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="hairline-b font-mono text-[10px] tracking-[0.18em] text-ash uppercase bg-obsidian/50">
+                  <th class="py-3 px-4 w-16">NO.</th>
+                  <th class="py-3 px-4">PROJECT</th>
+                  <th class="py-3 px-4 hidden md:table-cell">CATEGORY</th>
+                  <th class="py-3 px-4 hidden sm:table-cell w-24">RUNTIME</th>
+                  <th class="py-3 px-4 hidden lg:table-cell w-36">VIMEO ID</th>
+                  <th class="py-3 px-4 text-right w-36">★ / PLAY / ↗</th>
+                </tr>
+              </thead>
+              <tbody id="works-list-body" class="divide-y divide-white/[0.06] text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-state" class="hidden py-16 text-center rounded-2xl bg-surface/50 hairline-box">
+          <p class="font-mono text-xs text-ash mb-3" data-i18n="empty_search">找不到符合條件的影片。</p>
+          <button id="reset-filters-btn" type="button" class="font-mono text-xs px-4 py-1.5 rounded-full hairline-box text-alabaster hover:border-amberdi/60 transition" data-i18n="reset_filters">
+            重設篩選
+          </button>
+        </div>
+
+        <!-- Pagination Controls (Grid view only) -->
+        <div id="pagination-bar" class="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <button id="load-more-btn" type="button"
+            class="px-6 py-2.5 rounded-full bg-surface hairline-box hover:border-amberdi/60 text-xs font-mono tracking-wider text-alabaster transition">
+            顯示更多 (+24)
+          </button>
+          <button id="expand-all-btn" type="button"
+            class="px-6 py-2.5 rounded-full hairline-box hover:bg-card text-xs font-mono tracking-wider text-ash hover:text-alabaster transition">
+            展開全部 (97)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Selected Brands Marquee -->
+    <section class="py-12 hairline-t bg-surface/30 overflow-hidden" aria-label="Selected Brands">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mb-5 flex items-center justify-between">
+        <span class="font-mono text-[10px] tracking-[0.24em] text-ash uppercase" data-i18n="brands_label">SELECTED BRANDS &amp; CLIENTS</span>
+        <span class="font-mono text-[10px] text-amberdi">27 BRANDS</span>
+      </div>
+      <div class="relative overflow-hidden">
+        <div id="brands-marquee" class="marquee-track font-display text-sm sm:text-base tracking-[0.14em] text-alabaster/70 uppercase items-center gap-8 sm:gap-12 px-4"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Official Platforms & Direct Contact -->
+    <section id="book" class="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-10 hairline-t">
+      <div class="max-w-7xl mx-auto">
+        <div class="mb-12 reveal">
+          <p class="font-mono text-[11px] tracking-[0.22em] text-amberdi uppercase mb-2">02 / PLATFORMS &amp; CONTACT</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-alabaster">
+            LINKS &amp; <span class="font-serif italic font-normal text-ash" data-i18n="book_sub">官方平台與聯絡方法</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <!-- Left: Verified Portfolio Channels -->
+          <div class="lg:col-span-5 reveal space-y-2">
+            <p class="text-sm text-ash mb-6 leading-relaxed" data-i18n="book_intro">
+              歡迎瀏覽以下官方作品庫平台，或直接透過電郵及 WhatsApp 聯絡。
+            </p>
+
+            <a href="https://vimeo.com/user14515180" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center justify-between py-6 hairline-b hover:border-amberdi/50 transition">
+              <div>
+                <div class="font-mono text-[11px] tracking-[0.2em] text-amberdi mb-1">01 / VIMEO · 97 REELS</div>
+                <div class="font-display text-xl text-alabaster group-hover:translate-x-1 transition-transform">vimeo.com/user14515180</div>
+              </div>
+              <span class="text-2xl text-ash group-hover:text-amberdi transition">↗</span>
+            </a>
+
+            <a href="https://www.xinpianchang.com/chung1945" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center justify-between py-6 hairline-b hover:border-tealdi/50 transition">
+              <div>
+                <div class="font-mono text-[11px] tracking-[0.2em] text-tealdi mb-1">02 / 新片場 XINPIANCHANG</div>
+                <div class="font-display text-xl text-alabaster group-hover:translate-x-1 transition-transform">xinpianchang.com/chung1945</div>
+              </div>
+              <span class="text-2xl text-ash group-hover:text-tealdi transition">↗</span>
+            </a>
+
+            <a href="https://www.behance.net/chungchow" target="_blank" rel="noopener noreferrer"
+               class="group flex items-center justify-between py-6 hairline-b hover:border-white/30 transition">
+              <div>
+                <div class="font-mono text-[11px] tracking-[0.2em] text-ash mb-1">03 / BEHANCE</div>
+                <div class="font-display text-xl text-alabaster group-hover:translate-x-1 transition-transform">behance.net/chungchow</div>
+              </div>
+              <span class="text-2xl text-ash group-hover:text-alabaster transition">↗</span>
+            </a>
+          </div>
+
+          <!-- Right: Direct Contact Details -->
+          <div class="lg:col-span-7 reveal">
+            <div class="p-6 sm:p-8 rounded-2xl bg-surface hairline-box space-y-6">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-semibold text-alabaster" data-i18n="contact_title">直接聯絡</h3>
+                <span class="font-mono text-[10px] tracking-widest text-amberdi">DIRECT CONTACT</span>
+              </div>
+
+              <div class="space-y-4">
+                <a href="mailto:chowchung@gmail.com"
+                  class="group flex items-center justify-between p-5 rounded-xl bg-obsidian hairline-box hover:border-amberdi/60 transition">
+                  <div>
+                    <div class="font-mono text-[10px] tracking-[0.2em] text-amberdi uppercase mb-1">EMAIL</div>
+                    <div class="font-display text-lg sm:text-xl text-alabaster group-hover:text-white transition">chowchung@gmail.com</div>
+                  </div>
+                  <span class="text-xl text-ash group-hover:text-amberdi transition">↗</span>
+                </a>
+
+                <a href="https://wa.me/85293596070" target="_blank" rel="noopener noreferrer"
+                  class="group flex items-center justify-between p-5 rounded-xl bg-obsidian hairline-box hover:border-tealdi/60 transition">
+                  <div>
+                    <div class="font-mono text-[10px] tracking-[0.2em] text-tealdi uppercase mb-1">WHATSAPP</div>
+                    <div class="font-display text-lg sm:text-xl text-alabaster group-hover:text-white transition">+852 93596070</div>
+                  </div>
+                  <span class="text-xl text-ash group-hover:text-tealdi transition">↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-8 px-4 sm:px-6 lg:px-10 hairline-t bg-obsidian">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-ash">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="text-alabaster">© 2026 CHUNG CHOW — Commercial Colorist · Hong Kong</span>
+        <span id="footer-res" class="text-ash/70">RES --×-- · 24FPS</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="https://vimeo.com/user14515180" target="_blank" rel="noopener noreferrer" class="hover:text-amberdi transition">Vimeo ↗</a>
+        <a href="#top" class="hover:text-alabaster transition">Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Vimeo Lightbox Player Modal -->
+  <div id="cinema-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md">
+    <div class="relative w-full max-w-5xl rounded-2xl bg-surface hairline-box overflow-hidden shadow-2xl">
+      <!-- Top Control Bar -->
+      <div class="flex items-center justify-between px-4 sm:px-6 py-3 hairline-b bg-obsidian/80">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="modal-slate-no" class="font-mono text-[11px] text-amberdi shrink-0">#001</span>
+          <span id="modal-title" class="font-display text-sm sm:text-base font-medium text-alabaster truncate">Title</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modal-prev-btn" type="button" class="px-2.5 py-1 rounded-full hairline-box font-mono text-[11px] text-ash hover:text-alabaster hover:border-white/25 transition" title="Previous (←)">
+            ← 上一條
+          </button>
+          <button id="modal-next-btn" type="button" class="px-2.5 py-1 rounded-full hairline-box font-mono text-[11px] text-ash hover:text-alabaster hover:border-white/25 transition" title="Next (→)">
+            下一條 →
+          </button>
+          <button id="close-cinema-modal" type="button" class="w-8 h-8 rounded-full hairline-box text-alabaster hover:bg-card flex items-center justify-center transition ml-1" aria-label="Close">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 16:9 Vimeo Player -->
+      <div class="relative w-full aspect-video bg-obsidian">
+        <iframe id="modal-iframe" src="" class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>
+
+      <!-- Metadata & Direct Link Bar -->
+      <div class="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-ash">
+          <span id="modal-cat" class="text-tealdi uppercase">TECH</span>
+          <span id="modal-duration">--:--</span>
+          <span id="modal-vimeo-id">ID 000000000</span>
+        </div>
+        <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-alabaster text-obsidian text-xs font-medium hover:bg-white transition shrink-0">
+          在 Vimeo 開啟原片 ↗
+        </a>
+      </div>
+      <div class="px-4 sm:px-6 pb-3 text-[11px] text-ash/75" data-i18n="modal_hint">
+        提示：若個別影片受 Vimeo 網域嵌入限制，請直接按右上角「在 Vimeo 開啟原片 ↗」即時觀看。可用鍵盤 ← / → 切換，Esc 關閉。
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 px-5 py-2.5 rounded-full bg-card border border-amberdi/50 text-alabaster font-mono text-xs shadow-2xl">
+    Updated
+  </div>
+
+  <script>
+    // =========================================================================
+    // COMPLETE 97 REAL VIMEO VIDEOS (EXACT ORDER 001–097, ZERO OMISSIONS)
+    // =========================================================================
+    const RAW_VIDEOS = [
+      ["1256655647", "Holdbody Slim Shape 30s", "Holdbody Slim Shape 30s", "beauty", "00:30", "", false, false],
+      ["1256655389", "Holdbody Thematic 30s", "Holdbody Thematic 30s", "beauty", "00:30", "", false, false],
+      ["1255436901", "SamsungDOOH x Ivy So 45s", "Samsung DOOH x Ivy So 45s", "tech", "00:45", "Ivy So", true, false],
+      ["1254473542", "AIA Season of Love 90s", "AIA Season of Love 90s", "tech", "01:30", "", true, false],
+      ["1254473307", "CX Xmas 2026 74s", "CX Xmas 2026 74s", "tech", "01:14", "", true, false],
+      ["1248908678", "Sammi MV - A Convo with myself", "Sammi MV - A Convo with myself", "mv", "", "Sammi", true, false],
+      ["1248907481", "Video card", "Vimeo Archive · #1248907481", "archive", "", "", false, true],
+      ["1242737525", "NWD PaviliaRosa SalesVideo", "NWD PaviliaRosa Sales Video", "property", "", "", false, false],
+      ["1237926541", "Supper Moment - 直至矛盾瓦解 Official MV", "Supper Moment - 直至矛盾瓦解 Official MV", "mv", "", "Supper Moment", true, false],
+      ["1229442307", "Alton MV - LaLa Song", "Alton MV - LaLa Song", "mv", "", "Alton", false, false],
+      ["1222648078", "ANSONBEAN MV 終於要唱失戀歌", "ANSONBEAN MV 終於要唱失戀歌", "mv", "", "ANSONBEAN", false, false],
+      ["1222647050", "CR Land Sales Video", "CR Land Sales Video", "property", "", "", false, false],
+      ["1200032874", "HSBC CVP 50s", "HSBC CVP 50s", "tech", "00:50", "", true, false],
+      ["1196592257", "Herbalgy x KT 30s", "Herbalgy x KT 30s", "beauty", "00:30", "KT 姜濤", false, false],
+      ["1196238664", "Globalab Joint x 吳鎮宇 30s", "Globalab Joint x 吳鎮宇 30s", "beauty", "00:30", "吳鎮宇", true, false],
+      ["1195895776", "Sunplay Stem Cell UV 30s", "Sunplay Stem Cell UV 30s", "beauty", "00:30", "", false, false],
+      ["1195517996", "Video card", "Vimeo Archive · #1195517996", "archive", "", "", false, true],
+      ["1187642514", "Video card", "Vimeo Archive · #1187642514", "archive", "", "", false, true],
+      ["1184328205", "Video card", "Vimeo Archive · #1184328205", "archive", "", "", false, true],
+      ["1184059833", "Collagen Excell Pump x Edan 30s", "Collagen Excell Pump x Edan 30s", "beauty", "00:30", "Edan", false, false],
+      ["1177951427", "Relfydess x 倪晨曦 45s", "Relfydess x 倪晨曦 45s", "beauty", "00:45", "倪晨曦", true, false],
+      ["1176420006", "Alipay x Aaron 60s", "Alipay x Aaron 60s", "tech", "01:00", "Aaron 郭富城", true, false],
+      ["1176419384", "New World Grand Austin Bohemian", "New World Grand Austin Bohemian", "property", "", "", false, false],
+      ["1173500564", "True North Video", "True North Video", "tech", "", "", false, false],
+      ["1167070894", "Video card", "Vimeo Archive · #1167070894", "archive", "", "", false, true],
+      ["1167070790", "One Degree Pet Thematic", "One Degree Pet Thematic", "tech", "", "", false, false],
+      ["1162063411", "Okamoto 30s", "Okamoto 30s", "tech", "00:30", "", false, false],
+      ["1156419383", "CX Cargo 60s", "CX Cargo 60s", "tech", "01:00", "", true, false],
+      ["1156415166", "Asahi CNY 2026", "Asahi CNY 2026", "lifestyle", "", "", true, false],
+      ["1140288955", "Shiseido Hoilday KT 2025", "Shiseido Holiday KT 2025", "beauty", "", "KT 姜濤", true, false],
+      ["1140288281", "Shiseido Hoilday AL 2025", "Shiseido Holiday AL 2025", "beauty", "", "Anson Lo", true, false],
+      ["1140288030", "Shiseido Hoilday EL 2025", "Shiseido Holiday EL 2025", "beauty", "", "Edan", true, false],
+      ["1140287759", "Shiseido Hoilday IC 2025", "Shiseido Holiday IC 2025", "beauty", "", "Ian", true, false],
+      ["1133761295", "Visa x Tatler Joyce infinity", "Visa x Tatler Joyce Infinity", "tech", "", "Joyce", true, false],
+      ["1130446650", 'House Muse 瑧博" Sales Video', "House Muse 瑧博 Sales Video", "property", "", "", false, false],
+      ["1130444892", "Mentholatum x Nancy 15s", "Mentholatum x Nancy 15s", "beauty", "00:15", "Nancy", false, false],
+      ["1120778079", "Holdbody Liver 30s", "Holdbody Liver 30s", "beauty", "00:30", "", false, false],
+      ["1118313605", "HangSeng MV", "HangSeng MV", "mv", "", "", false, false],
+      ["1111191707", "Okamoto 002 Hydro 15s", "Okamoto 002 Hydro 15s", "tech", "00:15", "", false, false],
+      ["1106030956", "OneDegree 20s", "OneDegree 20s", "tech", "00:20", "", false, false],
+      ["1094955071", "BOC x MC 45s", "BOC x MC 45s", "tech", "00:45", "MC", true, false],
+      ["1094954229", "Video card", "Vimeo Archive · #1094954229", "archive", "", "", false, true],
+      ["1091742992", "Video card", "Vimeo Archive · #1091742992", "archive", "", "", false, true],
+      ["1090063891", "Coba x Nikon", "Coba x Nikon", "tech", "", "", true, false],
+      ["1087049254", "Holdbody Joint 30s", "Holdbody Joint 30s", "beauty", "00:30", "", false, false],
+      ["1081213215", "Samsung S25 Man", "Samsung S25 Man", "tech", "", "", false, false],
+      ["1081212729", "Samsung S25 Michelle", "Samsung S25 Michelle", "tech", "", "Michelle", false, false],
+      ["1078890105", "Simmons 60s", "Simmons 60s", "lifestyle", "01:00", "", false, false],
+      ["1066880997", "EBM Lemon Sandwich", "EBM Lemon Sandwich", "lifestyle", "", "", false, false],
+      ["1066880127", "Cadbury Mini Finge", "Cadbury Mini Finger", "lifestyle", "", "", false, false],
+      ["1055119482", "WangOn 101 Kings Road Sales Video Director ver", "WangOn 101 Kings Road Sales Video (Director Ver)", "property", "", "", true, false],
+      ["1045903919", "HYUNDAI TheChampions", "HYUNDAI The Champions", "tech", "", "", true, false],
+      ["1042861790", "Lacelle x Nancy", "Lacelle x Nancy", "beauty", "", "Nancy", false, false],
+      ["1039959652", "Video card", "Vimeo Archive · #1039959652", "archive", "", "", false, true],
+      ["1029095006", "Shiseido Hoilday KT", "Shiseido Holiday KT", "beauty", "", "KT 姜濤", false, false],
+      ["1029094822", "Shiseido Hoilday AL", "Shiseido Holiday AL", "beauty", "", "Anson Lo", false, false],
+      ["1029094604", "Shiseido Hoilday IC", "Shiseido Holiday IC", "beauty", "", "Ian", false, false],
+      ["1029093972", "Shiseido Hoilday EL", "Shiseido Holiday EL", "beauty", "", "Edan", false, false],
+      ["1025386655", "Samsung S24 FE", "Samsung S24 FE", "tech", "", "", false, false],
+      ["1022835205", "AHC x Jer Q4 30s", "AHC x Jer Q4 30s", "beauty", "00:30", "Jer", false, false],
+      ["1011560513", "SCMP PostMag DT", "SCMP PostMag DT", "property", "", "", false, false],
+      ["1011245891", "SCMP PostMag VT", "SCMP PostMag VT", "property", "", "", false, false],
+      ["1010879021", "SCMP PostMag KP", "SCMP PostMag KP", "property", "", "", false, false],
+      ["988781886", "Casablanca 30s Dir Ver", "Casablanca 30s Dir Ver", "lifestyle", "00:30", "", false, false],
+      ["986265458", "Dreyers 15s Strawberry", "Dreyers 15s Strawberry", "lifestyle", "00:15", "", false, false],
+      ["986263921", "Dreyers 15s Pistacho", "Dreyers 15s Pistachio", "lifestyle", "00:15", "", false, false],
+      ["984138467", "Shiseido x Kelly SFSLX 20sec Cream and Serum", "Shiseido x Kelly SFSLX 20s Cream & Serum", "beauty", "00:20", "Kelly", false, false],
+      ["984137851", "Shiseido x Kelly SFSLX 20sec Eye", "Shiseido x Kelly SFSLX 20s Eye", "beauty", "00:20", "Kelly", false, false],
+      ["984136661", "Shiseido x Kelly SFSLX 30sec Thematic", "Shiseido x Kelly SFSLX 30s Thematic", "beauty", "00:30", "Kelly", true, false],
+      ["981779694", "Vinda 4D 20s", "Vinda 4D 20s", "lifestyle", "00:20", "", false, false],
+      ["980392231", "Phillips x 張敬軒 + 林家謙 Gym", "Philips x 張敬軒 + 林家謙 Gym", "tech", "", "張敬軒 林家謙", true, false],
+      ["980391081", "Phillips x 張敬軒 + 林家謙 Lift", "Philips x 張敬軒 + 林家謙 Lift", "tech", "", "張敬軒 林家謙", false, false],
+      ["980389786", "Phillips x 張敬軒 + 林家謙 Bathroom", "Philips x 張敬軒 + 林家謙 Bathroom", "tech", "", "張敬軒 林家謙", false, false],
+      ["953014824", "Hadalabo x Day 30s", "Hadalabo x Day 30s", "beauty", "00:30", "Day", false, false],
+      ["952245439", "AHC x Jer Q2 30s", "AHC x Jer Q2 30s", "beauty", "00:30", "Jer", false, false],
+      ["944358692", "Sunplay Skin Aqua x Ali 30s", "Sunplay Skin Aqua x Ali 30s", "beauty", "00:30", "Ali", false, false],
+      ["927862004", "PA Trust Director Cut", "PA Trust Director Cut", "tech", "", "", false, false],
+      ["916209416", "Samsung Cathy S24 V1", "Samsung Cathy S24 V1", "tech", "", "Cathy", false, false],
+      ["916209081", "Samsung Cathy S24 V2", "Samsung Cathy S24 V2", "tech", "", "Cathy", false, false],
+      ["916208744", "Samsung Cathy S24 V3", "Samsung Cathy S24 V3", "tech", "", "Cathy", false, false],
+      ["907412261", "AHC x Sum Ling", "AHC x Sum Ling", "beauty", "", "Sum Ling", false, false],
+      ["899166634", "NU Skin x 容祖兒 (Director cut)", "NU Skin x 容祖兒 (Director Cut)", "beauty", "", "容祖兒", true, false],
+      ["897129048", "Dreyers_Me Time 15s", "Dreyers Me Time 15s", "lifestyle", "00:15", "", false, false],
+      ["897128586", "Dreyers Sharing 15s", "Dreyers Sharing 15s", "lifestyle", "00:15", "", false, false],
+      ["897128412", "FourSea 30s", "FourSea 30s", "lifestyle", "00:30", "", false, false],
+      ["886373263", "Sony x Edan WF-1000XM5", "Sony x Edan WF-1000XM5 (Cut 01)", "tech", "", "Edan", true, false],
+      ["886372608", "Sony x Edan WF-1000XM5", "Sony x Edan WF-1000XM5 (Cut 02)", "tech", "", "Edan", false, false],
+      ["886371093", "Sony x Edan WF-1000XM5", "Sony x Edan WF-1000XM5 (Cut 03)", "tech", "", "Edan", false, false],
+      ["884293240", "Shiseido SFS x KT", "Shiseido SFS x KT", "beauty", "", "KT 姜濤", false, false],
+      ["884292823", "Shiseido SFS x Ian", "Shiseido SFS x Ian", "beauty", "", "Ian", false, false],
+      ["884292379", "Shiseido SFS x Edan", "Shiseido SFS x Edan", "beauty", "", "Edan", false, false],
+      ["884291900", "Shiseido SFS x Anson Lo", "Shiseido SFS x Anson Lo", "beauty", "", "Anson Lo", false, false],
+      ["883210021", "Video card", "Vimeo Archive · #883210021", "archive", "", "", false, true],
+      ["882013330", "AHC x Alfred", "AHC x Alfred", "beauty", "", "Alfred", false, false],
+      ["880776466", "Shiseido x Kelly Testimonial 15s", "Shiseido x Kelly Testimonial 15s", "beauty", "00:15", "Kelly", false, false],
+      ["880775536", "Shiseido x Kelly Thematic 30sec", "Shiseido x Kelly Thematic 30s", "beauty", "00:30", "Kelly", false, false],
+      ["874779944", "Video card", "Vimeo Archive · #874779944", "archive", "", "", false, true]
+    ];
+
+    const VIDEOS = RAW_VIDEOS.map((row, i) => ({
+      index: i + 1,
+      slate: String(i + 1).padStart(3, '0'),
+      id: row[0],
+      url: `https://vimeo.com/${row[0]}`,
+      title: row[1],
+      displayTitle: row[2],
+      cat: row[3],
+      durationHint: row[4],
+      talent: row[5],
+      featured: row[6],
+      isUntitled: row[7]
+    }));
+
+    // Load user-customized featured list from localStorage (if saved)
+    const FEATURED_STORAGE_KEY = 'cc_featured_ids_v1';
+    function loadFeaturedOverrides() {
+      try {
+        const raw = localStorage.getItem(FEATURED_STORAGE_KEY);
+        if (!raw) return;
+        const ids = JSON.parse(raw);
+        if (Array.isArray(ids)) {
+          const set = new Set(ids);
+          VIDEOS.forEach(v => { v.featured = set.has(v.id); });
+        }
+      } catch (e) {}
+    }
+    function saveFeaturedOverrides() {
+      try {
+        const ids = VIDEOS.filter(v => v.featured).map(v => v.id);
+        localStorage.setItem(FEATURED_STORAGE_KEY, JSON.stringify(ids));
+      } catch (e) {}
+    }
+    loadFeaturedOverrides();
+
+    // Pick 5 random featured videos for the Hero Showreel Stage
+    function pickRandomHeroReels(count = 5) {
+      let pool = VIDEOS.filter(v => v.featured);
+      if (pool.length === 0) pool = [...VIDEOS];
+      // Fisher-Yates shuffle
+      const arr = [...pool];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, Math.min(count, arr.length)).map(v => v.id);
+    }
+
+    let heroReelIds = pickRandomHeroReels(5);
+
+    const BRANDS = [
+      "AIA", "Cathay Pacific", "HSBC", "Bank of China", "AlipayHK", "Visa",
+      "Shiseido", "Samsung", "Sony", "Philips", "Nikon", "Hyundai",
+      "Asahi", "Dreyer's", "Simmons", "Casablanca", "OneDegree", "Holdbody",
+      "AHC", "Hada Labo", "Sunplay", "Okamoto", "New World Development",
+      "CR Land", "Wang On", "SCMP", "Tatler"
+    ];
+
+    const CAT_META = {
+      featured:  { zh: "精選", en: "Featured", badge: "FEATURED", color: "text-amberdi" },
+      all:       { zh: "全部作品", en: "All", badge: "ALL", color: "text-alabaster" },
+      beauty:    { zh: "美妝健康", en: "Beauty & Wellness", badge: "BEAUTY", color: "text-amberdi" },
+      tech:      { zh: "科技銀行品牌", en: "Tech & Brand", badge: "TECH / BRAND", color: "text-tealdi" },
+      lifestyle: { zh: "飲食生活", en: "F&B & Lifestyle", badge: "LIFESTYLE", color: "text-amber-300" },
+      mv:        { zh: "音樂錄像", en: "Music Video", badge: "MV", color: "text-rose-300" },
+      property:  { zh: "地產專題", en: "Property & Editorial", badge: "PROPERTY", color: "text-sky-300" },
+      archive:   { zh: "其他精選", en: "Archive", badge: "ARCHIVE", color: "text-ash" }
+    };
+
+    const I18N = {
+      zh: {
+        nav_showreel: "Showreel",
+        nav_works: "作品集 97",
+        nav_book: "聯絡方法",
+        nav_book_btn: "聯絡方法",
+        hero_sublabel: "SENIOR COMMERCIAL COLORIST · HONG KONG · 20+ YEARS",
+        hero_h1_top: "塑造畫面情緒",
+        hero_h1_bottom: "光影之間，定義商業質感<span class='text-amberdi'>.</span>",
+        stat_reels: "官方 Vimeo 連結",
+        stat_exp: "香港廣告調色",
+        stat_pipe: "廣播級色彩管理",
+        stat_loc: "駐場及流動調色",
+        hero_cta_works: "瀏覽全部 97 條作品",
+        hero_cta_book: "聯絡方法",
+        hero_mode_label: "大舞台精選（每次隨機抽取 5 條，按卡片右上角 ★ 自訂）",
+        shuffle_hero: "隨機換一組",
+        works_sub: "全部 97 條真實作品",
+        star_hint: "按卡片右上角 ★ 可加入/移出精選大舞台（自動儲存於此瀏覽器）",
+        brands_label: "SELECTED BRANDS & CLIENTS",
+        book_sub: "官方平台與聯絡方法",
+        book_intro: "歡迎瀏覽以下官方作品庫平台，或直接透過電郵及 WhatsApp 聯絡。",
+        contact_title: "直接聯絡",
+        empty_search: "找不到符合條件的影片。",
+        reset_filters: "重設篩選",
+        modal_hint: "提示：若個別影片受 Vimeo 網域嵌入限制，請直接按右上角「在 Vimeo 開啟原片 ↗」即時觀看。可用鍵盤 ← / → 切換，Esc 關閉。"
+      },
+      en: {
+        nav_showreel: "Showreel",
+        nav_works: "Works 97",
+        nav_book: "Contact",
+        nav_book_btn: "Contact",
+        hero_sublabel: "SENIOR COMMERCIAL COLORIST · HONG KONG · 20+ YEARS",
+        hero_h1_top: "Grading emotion",
+        hero_h1_bottom: "in every frame<span class='text-amberdi'>.</span>",
+        stat_reels: "Real Vimeo Links",
+        stat_exp: "HK Commercial DI",
+        stat_pipe: "Color Managed",
+        stat_loc: "Suite & On-Site",
+        hero_cta_works: "Browse All 97 Works",
+        hero_cta_book: "Contact",
+        hero_mode_label: "Featured Stage (5 random picks from starred works · click ★ on cards)",
+        shuffle_hero: "Shuffle 5",
+        works_sub: "97 Verified Vimeo Reels",
+        star_hint: "Click ★ on a card to toggle Featured (saved in this browser)",
+        brands_label: "SELECTED BRANDS & CLIENTS",
+        book_sub: "Platforms & Contact",
+        book_intro: "Explore verified portfolio platforms below, or reach out directly via Email or WhatsApp.",
+        contact_title: "Direct Contact",
+        empty_search: "No matching videos found.",
+        reset_filters: "Reset Filters",
+        modal_hint: "Tip: If a video has domain-embed restrictions, click \"Open on Vimeo ↗\" to watch immediately. Use ← / → keys to navigate, Esc to close."
+      }
+    };
+
+    // =========================================================================
+    // STATE & OEMBED CACHE (In-memory + sessionStorage)
+    // =========================================================================
+    let currentLang = 'zh';
+    let currentFilter = 'featured';
+    let currentView = 'grid';
+    let searchQuery = '';
+    let visibleLimit = 24;
+    let activeHeroId = heroReelIds[0];
+    let heroIsPlaying = false;
+    let modalIndex = -1;
+    let filteredList = [];
+
+    const oembedCache = new Map();
+    const pendingIds = new Set();
+    const queuedIds = [];
+    let activeRequests = 0;
+    const MAX_CONCURRENT = 5;
+    let resolvedCount = 0;
+
+    function loadOembedSessionCache() {
+      try {
+        const raw = sessionStorage.getItem('cc_vimeo_oembed_v2');
+        if (!raw) return;
+        const obj = JSON.parse(raw);
+        Object.keys(obj).forEach(id => {
+          oembedCache.set(id, obj[id]);
+          if (obj[id] && obj[id].title) applyResolvedTitle(id, obj[id].title);
+        });
+        resolvedCount = oembedCache.size;
+        updateSyncStatus();
+      } catch (e) {}
+    }
+
+    function saveOembedSessionCache() {
+      try {
+        const obj = {};
+        oembedCache.forEach((v, k) => { obj[k] = v; });
+        sessionStorage.setItem('cc_vimeo_oembed_v2', JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec)) return '';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function applyResolvedTitle(id, realTitle) {
+      const v = VIDEOS.find(item => item.id === id);
+      if (v && v.isUntitled && realTitle && realTitle.trim() && realTitle.trim().toLowerCase() !== 'video card') {
+        v.displayTitle = realTitle.trim();
+      }
+    }
+
+    function updateSyncStatus() {
+      const el = document.getElementById('vimeo-sync-status');
+      if (!el) return;
+      el.textContent = resolvedCount > 0
+        ? `VIMEO · 97 DIRECT LINKS (${resolvedCount} PREVIEWS)`
+        : 'VIMEO · 97 DIRECT LINKS';
+    }
+
+    function queueOembed(id, width = 640) {
+      if (oembedCache.has(id) || pendingIds.has(id)) return;
+      pendingIds.add(id);
+      queuedIds.push({ id, width });
+      pumpOembedQueue();
+    }
+
+    function pumpOembedQueue() {
+      while (activeRequests < MAX_CONCURRENT && queuedIds.length > 0) {
+        const { id, width } = queuedIds.shift();
+        activeRequests++;
+        fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${id}&width=${width}`)
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data) {
+              const info = {
+                thumbnail_url: data.thumbnail_url || '',
+                duration: data.duration || 0,
+                durationStr: formatDuration(data.duration),
+                title: data.title || ''
+              };
+              oembedCache.set(id, info);
+              resolvedCount = oembedCache.size;
+              applyResolvedTitle(id, info.title);
+              saveOembedSessionCache();
+              updateSyncStatus();
+              applyOembedToDOM(id, info);
+            }
+          })
+          .catch(() => { /* silently keep refined slate fallback */ })
+          .finally(() => {
+            activeRequests--;
+            pendingIds.delete(id);
+            pumpOembedQueue();
+          });
+      }
+    }
+
+    function applyOembedToDOM(id, info) {
+      document.querySelectorAll(`[data-thumb-id="${id}"]`).forEach(img => {
+        if (info.thumbnail_url && img.getAttribute('src') !== info.thumbnail_url) {
+          img.onload = () => img.classList.remove('opacity-0');
+          img.src = info.thumbnail_url;
+        }
+      });
+      if (info.durationStr) {
+        document.querySelectorAll(`[data-dur-id="${id}"]`).forEach(el => {
+          el.textContent = info.durationStr;
+          el.classList.remove('hidden');
+        });
+      }
+      const v = VIDEOS.find(item => item.id === id);
+      if (v && v.isUntitled && info.title) {
+        document.querySelectorAll(`[data-title-id="${id}"]`).forEach(el => {
+          el.textContent = v.displayTitle;
+        });
+      }
+      if (id === activeHeroId && !heroIsPlaying) {
+        const heroImg = document.getElementById('hero-thumb-img');
+        if (heroImg && info.thumbnail_url) {
+          heroImg.onload = () => heroImg.classList.remove('opacity-0');
+          heroImg.src = info.thumbnail_url;
+        }
+        const heroDur = document.getElementById('hero-dur-badge');
+        if (heroDur && info.durationStr) heroDur.textContent = info.durationStr;
+      }
+    }
+
+    const thumbObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('data-observe-id');
+          if (id) queueOembed(id, 640);
+          thumbObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '200px' });
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-3'), 2200);
+    }
+
+    function startTimecode() {
+      const el = document.getElementById('live-timecode');
+      if (!el) return;
+      const t0 = Date.now();
+      setInterval(() => {
+        const ms = Date.now() - t0;
+        const ff = String(Math.floor((ms / 1000) * 24) % 24).padStart(2, '0');
+        const s = Math.floor(ms / 1000);
+        const ss = String(s % 60).padStart(2, '0');
+        const mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
+        const hh = String(Math.floor(s / 3600) % 24).padStart(2, '0');
+        el.textContent = `TC ${hh}:${mm}:${ss}:${ff}`;
+      }, 1000 / 24);
+    }
+
+    function updateFooterRes() {
+      const el = document.getElementById('footer-res');
+      if (el) el.textContent = `RES ${window.innerWidth}×${window.innerHeight} · 24FPS`;
+    }
+
+    // =========================================================================
+    // FEATURED STAR TOGGLE
+    // =========================================================================
+    function toggleFeatured(id) {
+      const v = VIDEOS.find(item => item.id === id);
+      if (!v) return;
+      v.featured = !v.featured;
+      saveFeaturedOverrides();
+
+      if (v.featured) {
+        showToast(currentLang === 'zh' ? `★ 已加入精選：${v.displayTitle}` : `★ Added to Featured`);
+      } else {
+        showToast(currentLang === 'zh' ? `☆ 已移出精選：${v.displayTitle}` : `☆ Removed from Featured`);
+        // If removed video is currently in hero switcher, refresh hero picks
+        if (heroReelIds.includes(id)) {
+          heroReelIds = pickRandomHeroReels(5);
+          activeHeroId = heroReelIds[0];
+          heroIsPlaying = false;
+          renderHeroSwitcher();
+          renderHeroStage();
+        }
+      }
+      renderFilterTabs();
+      renderArchive();
+    }
+
+    // =========================================================================
+    // HERO SHOWREEL STAGE & 5-FLAGSHIP RANDOM SWITCHER
+    // =========================================================================
+    function renderHeroStage() {
+      const stage = document.getElementById('hero-stage');
+      const v = VIDEOS.find(item => item.id === activeHeroId) || VIDEOS[0];
+      const info = oembedCache.get(v.id);
+      const dur = (info && info.durationStr) || v.durationHint || 'REEL';
+      const thumb = info ? info.thumbnail_url : '';
+
+      if (heroIsPlaying) {
+        stage.innerHTML = `
+          <iframe src="https://player.vimeo.com/video/${v.id}?autoplay=1&title=0&byline=0&portrait=0&color=E0A354"
+            class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        `;
+        return;
+      }
+
+      stage.innerHTML = `
+        <div class="relative w-full h-full slate-${v.cat} flex items-center justify-center group cursor-pointer" id="hero-play-trigger">
+          ${thumb ? `<img id="hero-thumb-img" src="${thumb}" alt="${v.displayTitle}" class="absolute inset-0 w-full h-full object-cover opacity-100 transition-transform duration-700 group-hover:scale-[1.03]" />`
+                  : `<img id="hero-thumb-img" src="" alt="${v.displayTitle}" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 group-hover:scale-[1.03]" />`}
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/25 to-obsidian/35"></div>
+
+          <!-- Top frame badges -->
+          <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[10px] tracking-widest px-2.5 py-1 rounded-full bg-obsidian/70 backdrop-blur-sm hairline-box text-amberdi">SLATE #${v.slate}</span>
+              <span id="hero-dur-badge" class="font-mono text-[10px] tracking-widest px-2.5 py-1 rounded-full bg-obsidian/70 backdrop-blur-sm hairline-box text-alabaster">${dur}</span>
+            </div>
+            <a href="${v.url}" target="_blank" rel="noopener noreferrer"
+              onclick="event.stopPropagation();"
+              class="font-mono text-[10px] sm:text-[11px] px-3 py-1.5 rounded-full bg-obsidian/75 backdrop-blur-sm hairline-box text-alabaster hover:border-amberdi/60 hover:text-amberdi transition">
+              ${currentLang === 'zh' ? '在 Vimeo 觀看 ↗' : 'Watch on Vimeo ↗'}
+            </a>
+          </div>
+
+          <!-- Center Play Button -->
+          <button type="button" aria-label="Play ${v.displayTitle}"
+            class="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-obsidian/70 backdrop-blur-md border border-alabaster/60 flex items-center justify-center text-alabaster group-hover:bg-amberdi group-hover:border-amberdi group-hover:text-obsidian group-hover:scale-110 transition-all shadow-2xl">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+
+          <!-- Bottom Title Caption -->
+          <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 flex items-end justify-between gap-4 z-10">
+            <div>
+              <div class="font-mono text-[10px] tracking-[0.2em] text-amberdi uppercase mb-1">FEATURED REEL · VIMEO ${v.id}</div>
+              <h2 class="font-display text-xl sm:text-3xl font-semibold text-alabaster drop-shadow-lg">${v.displayTitle}</h2>
+            </div>
+            <span class="hidden sm:inline-block font-mono text-[10px] tracking-widest text-alabaster/70 uppercase">${CAT_META[v.cat].badge}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('hero-play-trigger').addEventListener('click', () => {
+        heroIsPlaying = true;
+        renderHeroStage();
+      });
+
+      if (!info) queueOembed(v.id, 960);
+    }
+
+    function renderHeroSwitcher() {
+      const container = document.getElementById('hero-switcher');
+      container.innerHTML = heroReelIds.map((id, i) => {
+        const v = VIDEOS.find(item => item.id === id);
+        if (!v) return '';
+        const active = id === activeHeroId;
+        return `
+          <button type="button" data-hero-id="${id}"
+            class="text-left p-3 rounded-xl transition ${active ? 'bg-card border border-amberdi/70 shadow-lg' : 'bg-surface/70 hairline-box hover:border-white/25'}">
+            <div class="flex items-center justify-between font-mono text-[10px] mb-1">
+              <span class="${active ? 'text-amberdi' : 'text-ash'}">0${i + 1}</span>
+              <span class="text-ash/80">${v.durationHint || 'MV'}</span>
+            </div>
+            <div class="text-xs font-medium truncate ${active ? 'text-alabaster' : 'text-alabaster/80'}">${v.displayTitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-hero-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeHeroId = btn.getAttribute('data-hero-id');
+          renderHeroSwitcher();
+          renderHeroStage();
+        });
+      });
+    }
+
+    // =========================================================================
+    // FILTERING, SEARCH, GRID & INDEX LIST
+    // =========================================================================
+    function getCategoryCount(key) {
+      if (key === 'all') return VIDEOS.length;
+      if (key === 'featured') return VIDEOS.filter(v => v.featured).length;
+      return VIDEOS.filter(v => v.cat === key).length;
+    }
+
+    function renderFilterTabs() {
+      const keys = ['featured', 'all', 'beauty', 'tech', 'lifestyle', 'mv', 'property', 'archive'];
+      const container = document.getElementById('filter-tabs');
+      container.innerHTML = keys.map(k => {
+        const active = currentFilter === k;
+        const label = currentLang === 'zh' ? CAT_META[k].zh : CAT_META[k].en;
+        const count = getCategoryCount(k);
+        return `
+          <button type="button" data-filter="${k}"
+            class="px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wider transition ${active ? 'bg-alabaster text-obsidian font-medium' : 'bg-surface hairline-box text-ash hover:text-alabaster hover:border-white/25'}">
+            ${label} <span class="${active ? 'text-obsidian/60' : 'text-ash/60'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter');
+          visibleLimit = 24;
+          renderFilterTabs();
+          renderArchive();
+        });
+      });
+    }
+
+    function computeFiltered() {
+      const q = searchQuery.trim().toLowerCase();
+      return VIDEOS.filter(v => {
+        if (currentFilter === 'featured' && !v.featured) return false;
+        if (currentFilter !== 'all' && currentFilter !== 'featured' && v.cat !== currentFilter) return false;
+        if (!q) return true;
+        const hay = `${v.id} ${v.title} ${v.displayTitle} ${v.talent} ${v.cat} ${v.slate}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderArchive() {
+      filteredList = computeFiltered();
+      const grid = document.getElementById('works-grid');
+      const listWrap = document.getElementById('works-list');
+      const listBody = document.getElementById('works-list-body');
+      const empty = document.getElementById('empty-state');
+      const pagBar = document.getElementById('pagination-bar');
+      const countEl = document.getElementById('results-count');
+
+      countEl.textContent = `${filteredList.length} ${filteredList.length === 1 ? 'WORK' : 'WORKS'}`;
+
+      if (filteredList.length === 0) {
+        grid.classList.add('hidden');
+        listWrap.classList.add('hidden');
+        pagBar.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      if (currentView === 'grid') {
+        grid.classList.remove('hidden');
+        listWrap.classList.add('hidden');
+
+        const isSearching = searchQuery.trim().length > 0;
+        const slice = isSearching ? filteredList : filteredList.slice(0, visibleLimit);
+
+        grid.innerHTML = slice.map(v => {
+          const info = oembedCache.get(v.id);
+          const thumb = info ? info.thumbnail_url : '';
+          const dur = (info && info.durationStr) || v.durationHint || '';
+          const catMeta = CAT_META[v.cat];
+          const starClass = v.featured
+            ? 'text-amberdi border-amberdi/60 bg-obsidian/85'
+            : 'text-alabaster/60 hairline-box bg-obsidian/70 hover:text-amberdi hover:border-amberdi/50';
+          const starTitle = v.featured
+            ? (currentLang === 'zh' ? '已設為精選（按此取消）' : 'Featured (click to remove)')
+            : (currentLang === 'zh' ? '設為精選大舞台影片' : 'Add to Featured Stage');
+
+          return `
+            <article class="group rounded-2xl overflow-hidden bg-card hairline-box hover:border-amberdi/50 transition flex flex-col cursor-pointer"
+              data-open-id="${v.id}" data-observe-id="${v.id}">
+              <!-- 16:9 Preview Poster -->
+              <div class="relative aspect-video w-full overflow-hidden slate-${v.cat}">
+                <!-- Subtle 2.39:1 letterbox ticks -->
+                <div class="pointer-events-none absolute inset-x-0 top-[11%] hairline-b opacity-25"></div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-[11%] hairline-t opacity-25"></div>
+
+                <!-- Fallback monogram inside slate -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center select-none">
+                  <span class="font-mono text-[10px] tracking-[0.26em] text-alabaster/35 uppercase mb-1">#${v.slate} · ${catMeta.badge}</span>
+                  <span class="font-display text-sm sm:text-base font-medium text-alabaster/45 line-clamp-2 max-w-[85%]">${v.displayTitle}</span>
+                </div>
+
+                <!-- Real Vimeo Thumbnail (fades in smoothly when oEmbed resolves) -->
+                <img data-thumb-id="${v.id}" src="${thumb}" alt="${v.displayTitle}" loading="lazy"
+                  class="absolute inset-0 w-full h-full object-cover ${thumb ? 'opacity-100' : 'opacity-0'} transition-all duration-700 group-hover:scale-105" />
+
+                <!-- Vignette -->
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-obsidian/30"></div>
+
+                <!-- Top Row: Slate # + Star Featured Toggle + Direct Vimeo Anchor -->
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
+                  <span class="font-mono text-[10px] tracking-widest px-2 py-0.5 rounded bg-obsidian/75 backdrop-blur-sm hairline-box text-alabaster/90">#${v.slate}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-star-id="${v.id}" title="${starTitle}" aria-label="${starTitle}"
+                      class="w-7 h-7 rounded-full border flex items-center justify-center text-xs backdrop-blur-sm transition ${starClass}">
+                      ${v.featured ? '★' : '☆'}
+                    </button>
+                    <a href="${v.url}" target="_blank" rel="noopener noreferrer"
+                      onclick="event.stopPropagation();"
+                      title="Open on Vimeo"
+                      class="font-mono text-[10px] px-2 py-1 rounded bg-obsidian/75 backdrop-blur-sm hairline-box text-alabaster hover:border-amberdi hover:text-amberdi transition">
+                      ↗
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Hover Play Ring -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                  <span class="w-11 h-11 rounded-full bg-obsidian/75 backdrop-blur-sm border border-alabaster/50 flex items-center justify-center text-alabaster opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all">
+                    <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </span>
+                </div>
+
+                <!-- Bottom Runtime Badge -->
+                <div class="absolute bottom-2.5 right-3 z-10">
+                  <span data-dur-id="${v.id}" class="font-mono text-[10px] tracking-wider px-2 py-0.5 rounded bg-obsidian/80 backdrop-blur-sm hairline-box text-alabaster ${dur ? '' : 'hidden'}">${dur}</span>
+                </div>
+              </div>
+
+              <!-- Card Footer -->
+              <div class="p-4 flex flex-col gap-1.5 mt-auto">
+                <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-wider">
+                  <span class="${catMeta.color} uppercase">${catMeta.badge}</span>
+                  <span class="text-ash/70">ID ${v.id}</span>
+                </div>
+                <h3 data-title-id="${v.id}" class="font-display text-sm sm:text-[15px] font-medium text-alabaster leading-snug line-clamp-1 group-hover:text-white transition">
+                  ${v.displayTitle}
+                </h3>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-open-id]').forEach(card => {
+          card.addEventListener('click', () => openModalById(card.getAttribute('data-open-id')));
+          thumbObserver.observe(card);
+        });
+        grid.querySelectorAll('[data-star-id]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            toggleFeatured(btn.getAttribute('data-star-id'));
+          });
+        });
+
+        if (!isSearching && filteredList.length > visibleLimit) {
+          pagBar.classList.remove('hidden');
+          const remain = filteredList.length - visibleLimit;
+          document.getElementById('load-more-btn').textContent =
+            currentLang === 'zh' ? `顯示更多 (+${Math.min(24, remain)})` : `Load More (+${Math.min(24, remain)})`;
+          document.getElementById('expand-all-btn').textContent =
+            currentLang === 'zh' ? `展開全部 (${filteredList.length})` : `Expand All (${filteredList.length})`;
+        } else {
+          pagBar.classList.add('hidden');
+        }
+      } else {
+        grid.classList.add('hidden');
+        pagBar.classList.add('hidden');
+        listWrap.classList.remove('hidden');
+
+        listBody.innerHTML = filteredList.map(v => {
+          const info = oembedCache.get(v.id);
+          const dur = (info && info.durationStr) || v.durationHint || '—';
+          const catMeta = CAT_META[v.cat];
+          return `
+            <tr class="hover:bg-card/80 transition cursor-pointer group" data-open-id="${v.id}">
+              <td class="py-3 px-4 font-mono text-[11px] text-amberdi">#${v.slate}</td>
+              <td class="py-3 px-4 font-display text-alabaster font-medium group-hover:text-white">
+                <span data-title-id="${v.id}">${v.displayTitle}</span>
+              </td>
+              <td class="py-3 px-4 hidden md:table-cell font-mono text-[10px] tracking-wider uppercase ${catMeta.color}">${catMeta.badge}</td>
+              <td class="py-3 px-4 hidden sm:table-cell font-mono text-[11px] text-ash" data-dur-id="${v.id}">${dur}</td>
+              <td class="py-3 px-4 hidden lg:table-cell font-mono text-[11px] text-ash/80">${v.id}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" data-star-id="${v.id}"
+                  class="text-sm mr-2.5 transition ${v.featured ? 'text-amberdi' : 'text-ash/60 hover:text-amberdi'}"
+                  title="${v.featured ? 'Remove from Featured' : 'Add to Featured'}">
+                  ${v.featured ? '★' : '☆'}
+                </button>
+                <span class="font-mono text-[10px] text-ash group-hover:text-alabaster mr-2">▶</span>
+                <a href="${v.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();"
+                  class="font-mono text-[10px] px-2.5 py-1 rounded-full hairline-box text-alabaster hover:border-amberdi hover:text-amberdi transition">
+                  ↗
+                </a>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        listBody.querySelectorAll('[data-open-id]').forEach(row => {
+          row.addEventListener('click', () => openModalById(row.getAttribute('data-open-id')));
+        });
+        listBody.querySelectorAll('[data-star-id]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            toggleFeatured(btn.getAttribute('data-star-id'));
+          });
+        });
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE VIMEO LIGHTBOX MODAL
+    // =========================================================================
+    function openModalById(id) {
+      const idx = filteredList.findIndex(v => v.id === id);
+      modalIndex = idx >= 0 ? idx : 0;
+      showModalAt(modalIndex);
+    }
+
+    function showModalAt(idx) {
+      if (!filteredList.length) return;
+      modalIndex = (idx + filteredList.length) % filteredList.length;
+      const v = filteredList[modalIndex];
+      const info = oembedCache.get(v.id);
+      const dur = (info && info.durationStr) || v.durationHint || '—';
+
+      document.getElementById('modal-slate-no').textContent = `#${v.slate}`;
+      document.getElementById('modal-title').textContent = v.displayTitle;
+      document.getElementById('modal-cat').textContent = CAT_META[v.cat].badge;
+      document.getElementById('modal-duration').textContent = dur;
+      document.getElementById('modal-vimeo-id').textContent = `VIMEO ${v.id}`;
+      document.getElementById('modal-external-link').href = v.url;
+      document.getElementById('modal-iframe').src =
+        `https://player.vimeo.com/video/${v.id}?autoplay=1&title=0&byline=0&portrait=0&color=E0A354`;
+
+      const modal = document.getElementById('cinema-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCinemaModal() {
+      const modal = document.getElementById('cinema-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('modal-iframe').src = '';
+    }
+
+    // =========================================================================
+    // BRANDS MARQUEE
+    // =========================================================================
+    function renderBrandsMarquee() {
+      const track = document.getElementById('brands-marquee');
+      const items = [...BRANDS, ...BRANDS];
+      track.innerHTML = items.map(b => `
+        <span class="whitespace-nowrap">${b}</span>
+        <span class="text-amberdi/40 text-xs">·</span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // LANGUAGE TOGGLE
+    // =========================================================================
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-HK' : 'en';
+      document.getElementById('lang-zh').className = lang === 'zh' ? 'text-alabaster font-medium' : 'text-ash';
+      document.getElementById('lang-en').className = lang === 'en' ? 'text-alabaster font-medium' : 'text-ash';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) el.innerHTML = I18N[lang][key];
+      });
+
+      document.getElementById('search-input').placeholder =
+        lang === 'zh' ? '搜尋品牌、藝人、ID...' : 'Search brand, talent, Vimeo ID...';
+
+      renderHeroStage();
+      renderFilterTabs();
+      renderArchive();
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadOembedSessionCache();
+      startTimecode();
+      updateFooterRes();
+      window.addEventListener('resize', updateFooterRes);
+
+      // Language toggle
+      document.getElementById('lang-toggle').addEventListener('click', () => {
+        applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
+      });
+
+      // Shuffle Hero 5 reels button
+      document.getElementById('shuffle-hero-btn').addEventListener('click', () => {
+        heroReelIds = pickRandomHeroReels(5);
+        activeHeroId = heroReelIds[0];
+        heroIsPlaying = false;
+        renderHeroSwitcher();
+        renderHeroStage();
+        showToast(currentLang === 'zh' ? '已隨機換上一組精選影片' : 'Shuffled 5 featured reels');
+      });
+
+      // Mobile menu
+      const mobileMenu = document.getElementById('mobile-menu');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+      // Search & View Switcher
+      document.getElementById('search-input').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderArchive();
+      });
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        searchQuery = '';
+        currentFilter = 'all';
+        document.getElementById('search-input').value = '';
+        renderFilterTabs();
+        renderArchive();
+      });
+      document.getElementById('view-grid-btn').addEventListener('click', () => {
+        currentView = 'grid';
+        document.getElementById('view-grid-btn').className = 'px-3 py-1 rounded-full font-mono text-[10px] tracking-wider bg-alabaster text-obsidian transition';
+        document.getElementById('view-list-btn').className = 'px-3 py-1 rounded-full font-mono text-[10px] tracking-wider text-ash hover:text-alabaster transition';
+        renderArchive();
+      });
+      document.getElementById('view-list-btn').addEventListener('click', () => {
+        currentView = 'list';
+        document.getElementById('view-list-btn').className = 'px-3 py-1 rounded-full font-mono text-[10px] tracking-wider bg-alabaster text-obsidian transition';
+        document.getElementById('view-grid-btn').className = 'px-3 py-1 rounded-full font-mono text-[10px] tracking-wider text-ash hover:text-alabaster transition';
+        renderArchive();
+      });
+
+      // Pagination
+      document.getElementById('load-more-btn').addEventListener('click', () => {
+        visibleLimit += 24;
+        renderArchive();
+      });
+      document.getElementById('expand-all-btn').addEventListener('click', () => {
+        visibleLimit = filteredList.length;
+        renderArchive();
+      });
+
+      // Modal controls & keyboard shortcuts
+      document.getElementById('close-cinema-modal').addEventListener('click', closeCinemaModal);
+      document.getElementById('modal-prev-btn').addEventListener('click', () => showModalAt(modalIndex - 1));
+      document.getElementById('modal-next-btn').addEventListener('click', () => showModalAt(modalIndex + 1));
+      document.getElementById('cinema-modal').addEventListener('click', e => {
+        if (e.target.id === 'cinema-modal') closeCinemaModal();
+      });
+      document.addEventListener('keydown', e => {
+        const modalOpen = !document.getElementById('cinema-modal').classList.contains('hidden');
+        if (!modalOpen) return;
+        if (e.key === 'Escape') closeCinemaModal();
+        if (e.key === 'ArrowLeft') showModalAt(modalIndex - 1);
+        if (e.key === 'ArrowRight') showModalAt(modalIndex + 1);
+      });
+
+      // Scroll reveal
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+      // Initial render
+      renderHeroSwitcher();
+      renderHeroStage();
+      renderFilterTabs();
+      renderArchive();
+      renderBrandsMarquee();
+    });
+  </script>
+</body>
+</html>
