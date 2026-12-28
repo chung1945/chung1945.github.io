@@ -142,7 +142,7 @@ def main():
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
-    # 同步更新 WhatsApp / 瀏覽器分頁標題 (<title> 及 og:title)
+    # 全面更新 WhatsApp / 社交平台預覽標題與作品數
     new_share_title = f"CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · {total} Works"
     updated_html = re.sub(
         r"<title>.*?</title>",
@@ -151,12 +151,22 @@ def main():
         flags=re.DOTALL | re.IGNORECASE
     )
     updated_html = re.sub(
-        r'(<meta[^>]*property=["\']og:title["\'][^>]*content=["\'])[^"\']*(["\'])',
-        rf"\g<1>{new_share_title}\g<2>",
+        r'<meta[^>]*property=["\']og:title["\'][^>]*>',
+        f'<meta property="og:title" content="{new_share_title}">',
         updated_html,
         flags=re.IGNORECASE
     )
+    updated_html = re.sub(
+        r'<meta[^>]*name=["\']twitter:title["\'][^>]*>',
+        f'<meta name="twitter:title" content="{new_share_title}">',
+        updated_html,
+        flags=re.IGNORECASE
+    )
+    # 兜底：如果原本無 og:title，自動補返上去
+    if 'property="og:title"' not in updated_html.lower() and "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f'<meta property="og:title" content="{new_share_title}">\n</head>', 1)
 
+    # 全面替換所有「97 Works」或舊嘅數字字眼
     updated_html = re.sub(
         r"WORKS.*?(\d+)\s*條真實作品",
         f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
