@@ -23,21 +23,47 @@ def build_hide_ui_and_hd_block(thumb_map):
     display: none !important;
   }}
 
-  /* 1. 外框放大至 96vw（上限 1920px，盡用大 Mon 空間） */
+  /* 隱藏精選大舞台及播片彈窗入面嘅圓形 Play 三角形覆蓋掣 */
+  .auto-hidden-play-btn {{
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }}
+
+  /* =========================================================
+     影院級 Screening Room（審片室）播片彈窗設計
+     ========================================================= */
+  /* 背景遮罩轉為純黑無雜色，模擬調色室睇片環境 */
+  div.fixed:has(iframe[src*="player.vimeo.com"]) {{
+    background: rgba(0, 0, 0, 0.96) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+  }}
+
+  /* 外框去掉多餘灰底、邊框及圓角，極簡純黑滿版 */
   div:has(> div > iframe[src*="player.vimeo.com"]),
   div:has(> div > div > iframe[src*="player.vimeo.com"]) {{
     width: 96vw !important;
     max-width: 1920px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
     margin-left: auto !important;
     margin-right: auto !important;
   }}
 
-  /* 2. 播放器保持 16:9 原生清晰比例，高度放寬至 88vh */
+  /* 播放器保持 16:9 原生高清比例，零邊框直出 */
   div:has(> iframe[src*="player.vimeo.com"]) {{
     width: 100% !important;
     max-width: 100% !important;
     max-height: 88vh !important;
     aspect-ratio: 16 / 9 !important;
+    border-radius: 2px !important;
+    overflow: hidden !important;
+    background: #000000 !important;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.9) !important;
     margin-left: auto !important;
     margin-right: auto !important;
   }}
@@ -46,6 +72,12 @@ def build_hide_ui_and_hd_block(thumb_map):
     width: 100% !important;
     height: 100% !important;
     border: 0 !important;
+    background: #000000 !important;
+  }}
+
+  /* 隱藏多餘「行貨」提示文字 */
+  .auto-hidden-hint {{
+    display: none !important;
   }}
 </style>
 <script id="auto-hide-script">
@@ -77,16 +109,29 @@ def build_hide_ui_and_hd_block(thumb_map):
     }});
   }}
 
-  function hideHeroPlayButton() {{
-    // 隱藏精選大舞台中間嘅圓形 Play 三角形覆蓋掣（保持點擊卡片播片功能）
+  function hideAllPlayOverlays() {{
     document.querySelectorAll('button, div, span').forEach(el => {{
       if (el.querySelector('svg') && el.children.length <= 2) {{
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
         const isCentered = (style.position === 'absolute' || (el.parentElement && getComputedStyle(el.parentElement).position === 'absolute'));
         const isRound = style.borderRadius.includes('50%') || style.borderRadius.includes('9999') || el.className.toString().includes('rounded-full');
-        if (isRound && isCentered && rect.width >= 40 && rect.width <= 120 && rect.height >= 40 && rect.height <= 120) {{
-          el.style.display = 'none';
+        if (isRound && isCentered && rect.width >= 36 && rect.width <= 140 && rect.height >= 36 && rect.height <= 140) {{
+          el.classList.add('auto-hidden-play-btn');
+        }}
+      }}
+    }});
+  }}
+
+  function hideGenericHints() {{
+    document.querySelectorAll('p, span, div').forEach(el => {{
+      if (el.children.length === 0) {{
+        const txt = el.textContent || '';
+        if (txt.includes('提示：') && (txt.includes('Vimeo') || txt.includes('嵌入') || txt.includes('Esc'))) {{
+          el.classList.add('auto-hidden-hint');
+        }}
+        if (txt.includes('按卡片右上角') && txt.includes('精選大舞台')) {{
+          el.classList.add('auto-hidden-hint');
         }}
       }}
     }});
@@ -99,11 +144,6 @@ def build_hide_ui_and_hd_block(thumb_map):
       }}
     }});
     document.querySelectorAll('p, span, div').forEach(el => {{
-      if (el.children.length === 0 && el.textContent.includes('按卡片右上角') && el.textContent.includes('精選大舞台')) {{
-        el.style.display = 'none';
-      }}
-    }});
-    document.querySelectorAll('p, span, div').forEach(el => {{
       if (el.children.length === 0 && el.textContent.toUpperCase().includes('SENIOR COMMERCIAL COLORIST') && el.textContent.toUpperCase().includes('HONG KONG')) {{
         el.textContent = 'FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS';
       }}
@@ -113,13 +153,24 @@ def build_hide_ui_and_hd_block(thumb_map):
         sp.style.display = 'none';
       }}
     }});
-    hideHeroPlayButton();
+    hideGenericHints();
+    hideAllPlayOverlays();
     upgradeThumbsToHD();
   }}
 
   document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
   setTimeout(cleanPortfolioUI, 300);
   setTimeout(cleanPortfolioUI, 1000);
+  document.addEventListener('click', () => {{
+    setTimeout(() => {{
+      hideAllPlayOverlays();
+      hideGenericHints();
+    }}, 80);
+    setTimeout(() => {{
+      hideAllPlayOverlays();
+      hideGenericHints();
+    }}, 300);
+  }});
 </script>"""
 
 def get_best_thumbnail(item):
@@ -218,4 +269,71 @@ def main():
     updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
 
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
-    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html,
+    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
+    if "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map)}\n</head>", 1)
+
+    total = len(new_rows)
+    feat_total = sum(1 for r in new_rows if r[6])
+
+    updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
+    updated_html = re.sub(
+        r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
+        lambda m: (
+            m.group(0)
+            if (m.group(2) and "quality=" in m.group(2))
+            else f"{m.group(1)}{m.group(2) + '&' if m.group(2) else '?'}quality=4k"
+        ),
+        updated_html
+    )
+
+    new_share_title = f"CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · {total} Works"
+    updated_html = re.sub(
+        r"<title>.*?</title>",
+        f"<title>{new_share_title}</title>",
+        updated_html,
+        flags=re.DOTALL | re.IGNORECASE
+    )
+    updated_html = re.sub(
+        r'<meta[^>]*property=["\']og:title["\'][^>]*>',
+        f'<meta property="og:title" content="{new_share_title}">',
+        updated_html,
+        flags=re.IGNORECASE
+    )
+    updated_html = re.sub(
+        r'<meta[^>]*name=["\']twitter:title["\'][^>]*>',
+        f'<meta name="twitter:title" content="{new_share_title}">',
+        updated_html,
+        flags=re.IGNORECASE
+    )
+    if 'property="og:title"' not in updated_html.lower() and "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f'<meta property="og:title" content="{new_share_title}">\n</head>', 1)
+
+    updated_html = re.sub(
+        r"WORKS.*?(\d+)\s*條真實作品",
+        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
+        updated_html
+    )
+    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
+    updated_html = re.sub(r"(\d+)\s*Works", f"{total} Works", updated_html, flags=re.IGNORECASE)
+    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
+    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
+    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
+    updated_html = re.sub(
+        r"Senior Commercial Colorist\s*(?:·|&middot;)\s*Hong Kong\s*(?:·|&middot;)\s*20\+\s*Years",
+        "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
+        updated_html,
+        flags=re.IGNORECASE
+    )
+
+    if updated_html == html:
+        print(f"Already synced. Total: {total}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+        return
+
+    with open(HTML_FILE, "w", encoding="utf-8") as f:
+        f.write(updated_html)
+
+    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+
+if __name__ == "__main__":
+    main()
