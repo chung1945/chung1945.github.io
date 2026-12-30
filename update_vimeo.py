@@ -7,9 +7,14 @@ TOKEN = os.environ["VIMEO_TOKEN"]
 USER_ID = "user14515180"
 HTML_FILE = "index.html"
 
+ORIG_GOOGLE_FONTS = """<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">"""
+
 def build_hide_ui_and_hd_block(thumb_map, total):
     thumb_json = json.dumps(thumb_map, ensure_ascii=False)
-    return f"""<style id="auto-hide-ui">
+    return f"""{ORIG_GOOGLE_FONTS}
+<style id="auto-hide-ui">
   button[title*="精選"],
   button[aria-label*="精選"],
   button[onclick*="toggleStar"],
@@ -465,6 +470,9 @@ def main():
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
+    # 清除舊版字體連結與注入區塊，再自動插回原本 4 隻字體
+    updated_html = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', updated_html)
+    updated_html = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', updated_html)
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
     updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
     if "</head>" in updated_html:
