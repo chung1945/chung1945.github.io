@@ -271,4 +271,95 @@ def main():
 
     vimeo_list = fetch_all_vimeo_videos()
     if not vimeo_list:
-        raise RuntimeError("Vimeo returned 0 videos; abort
+        raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
+
+    thumb_map = {}
+    new_rows = []
+    added_count = 0
+    for v in vimeo_list:
+        vid = v["id"]
+        if v["thumb"]:
+            thumb_map[vid] = v["thumb"]
+        if vid in existing_rows:
+            row = existing_rows[vid]
+            row[6] = bool(v["featured"])
+            new_rows.append(row)
+        else:
+            cat = guess_category(v["name"])
+            new_rows.append([vid, v["name"], v["name"], cat, v["duration"], "", bool(v["featured"]), False])
+            added_count += 1
+
+    new_rows.sort(key=lambda r: int(r[0]), reverse=True)
+
+    new_block = "\n" + ",\n".join("      " + json.dumps(r, ensure_ascii=False) for r in new_rows)
+    updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
+
+    updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
+    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
+    if "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map)}\n</head>", 1)
+
+    total = len(new_rows)
+    feat_total = sum(1 for r in new_rows if r[6])
+
+    updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
+    updated_html = re.sub(
+        r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
+        lambda m: (
+            m.group(0)
+            if (m.group(2) and "quality=" in m.group(2))
+            else f"{m.group(1)}{m.group(2) + '&' if m.group(2) else '?'}quality=4k"
+        ),
+        updated_html
+    )
+
+    new_share_title = f"CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · {total} Works"
+    updated_html = re.sub(
+        r"<title>.*?</title>",
+        f"<title>{new_share_title}</title>",
+        updated_html,
+        flags=re.DOTALL | re.IGNORECASE
+    )
+    updated_html = re.sub(
+        r'<meta[^>]*property=["\']og:title["\'][^>]*>',
+        f'<meta property="og:title" content="{new_share_title}">',
+        updated_html,
+        flags=re.IGNORECASE
+    )
+    updated_html = re.sub(
+        r'<meta[^>]*name=["\']twitter:title["\'][^>]*>',
+        f'<meta name="twitter:title" content="{new_share_title}">',
+        updated_html,
+        flags=re.IGNORECASE
+    )
+    if 'property="og:title"' not in updated_html.lower() and "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f'<meta property="og:title" content="{new_share_title}">\n</head>', 1)
+
+    updated_html = re.sub(
+        r"WORKS.*?(\d+)\s*條真實作品",
+        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
+        updated_html
+    )
+    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
+    updated_html = re.sub(r"(\d+)\s*Works", f"{total} Works", updated_html, flags=re.IGNORECASE)
+    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
+    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
+    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
+    updated_html = re.sub(
+        r"Senior Commercial Colorist\s*(?:·|&middot;)\s*Hong Kong\s*(?:·|&middot;)\s*20\+\s*Years",
+        "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
+        updated_html,
+        flags=re.IGNORECASE
+    )
+
+    if updated_html == html:
+        print(f"Already synced. Total: {total}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+        return
+
+    with open(HTML_FILE, "w", encoding="utf-8") as f:
+        f.write(updated_html)
+
+    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+
+if __name__ == "__main__":
+    main()
