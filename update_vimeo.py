@@ -137,13 +137,28 @@ def build_hide_ui_and_hd_block(thumb_map, total):
   const VIMEO_HD_THUMBS = {thumb_json};
   const TOTAL_WORKS = {total};
 
-  // 只喺美妝 / 護膚 / 醫美類別顯示「還原通透膚質」，其他一律統一用核心主句
+  const BEAUTY_TAGLINE = ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"];
+  const OTHER_TAGLINES = [
+    ["塑造畫面情緒", "光影之間，定義商業質感"],
+    ["為影像注入溫度", "暗部藏著細節，高光留住靈魂"],
+    ["重塑光影與肌理", "讓每個品牌，擁有專屬的銀幕語氣"],
+    ["極致還原與風格化", "在精準色準與電影感之間取得平衡"],
+    ["以色彩引導視線", "毫秒之間，定調商業片的視覺張力"]
+  ];
+
+  // 記住每條非美容片抽中嗰句，避免同一條片唔停閃跳
+  const stageTaglineCache = {{}};
+
   function pickTaglineForTitle(title) {{
     const t = (title || '').toLowerCase();
     if (/(shiseido|ahc|sunplay|hadalabo|nu skin|relfydess|collagen|lancome|lancôme|clarins|estee|kiehl|mac |biore|olay|belotero|glycel|dermes|reenex|ponds|lip|eye|serum|cream|uv|skin|beauty|makeup)/.test(t)) {{
-      return ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"];
+      return BEAUTY_TAGLINE;
     }}
-    return ["塑造畫面情緒", "光影之間，定義商業質感"];
+    const key = t || '__default__';
+    if (!stageTaglineCache[key]) {{
+      stageTaglineCache[key] = OTHER_TAGLINES[Math.floor(Math.random() * OTHER_TAGLINES.length)];
+    }}
+    return stageTaglineCache[key];
   }}
 
   function syncHeroTaglineToStage() {{
