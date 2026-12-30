@@ -7,14 +7,9 @@ TOKEN = os.environ["VIMEO_TOKEN"]
 USER_ID = "user14515180"
 HTML_FILE = "index.html"
 
-ORIG_GOOGLE_FONTS = """<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">"""
-
 def build_hide_ui_and_hd_block(thumb_map, total):
     thumb_json = json.dumps(thumb_map, ensure_ascii=False)
-    return f"""{ORIG_GOOGLE_FONTS}
-<style id="auto-hide-ui">
+    return f"""<style id="auto-hide-ui">
   button[title*="精選"],
   button[aria-label*="精選"],
   button[onclick*="toggleStar"],
@@ -33,7 +28,16 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     pointer-events: none !important;
   }}
 
-  /* 只取消 h1 副句斜體，完全唔改網頁原本字體、字距 */
+  /* 純 CSS 鎖死金句字級（原本大細 × 0.8），確保每次更新 100% 統一唔會跳大細 */
+  h1 {{
+    font-size: clamp(2rem, 5.12vw, 4.2rem) !important;
+    line-height: 1.08 !important;
+  }}
+  h1 [data-i18n="hero_h1_bottom"] {{
+    font-size: clamp(1.76rem, 4.32vw, 3.6rem) !important;
+    font-style: normal !important;
+    line-height: 1.15 !important;
+  }}
   h1 span, h1 em, h1 i {{
     font-style: normal !important;
   }}
@@ -133,44 +137,29 @@ def build_hide_ui_and_hd_block(thumb_map, total):
   const VIMEO_HD_THUMBS = {thumb_json};
   const TOTAL_WORKS = {total};
 
-  // 6 組標語：精準對應 hero_h1_top 與 hero_h1_bottom
-  const HERO_TAGLINES = [
-    ["塑造畫面情緒", "光影之間，定義商業質感"],
-    ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"],
-    ["為影像注入溫度", "暗部藏著細節，高光留住靈魂"],
-    ["重塑光影與肌理", "讓每個品牌，擁有專屬的銀幕語氣"],
-    ["極致還原與風格化", "在精準色準與電影感之間取得平衡"],
-    ["以色彩引導視線", "毫秒之間，定調商業片的視覺張力"]
-  ];
-
-  // 金句字體大小精準細 20%（同時套用主句與副句）
-  function shrinkHeroFont20Percent() {{
-    const h1 = document.querySelector('h1');
-    if (!h1 || h1.dataset.shrunk20 === '1') return;
-    const origH1 = parseFloat(getComputedStyle(h1).fontSize);
-    if (origH1 > 0) {{
-      h1.style.fontSize = (origH1 * 0.8).toFixed(2) + 'px';
+  // 只喺美妝 / 護膚 / 醫美類別顯示「還原通透膚質」，其他一律統一用核心主句
+  function pickTaglineForTitle(title) {{
+    const t = (title || '').toLowerCase();
+    if (/(shiseido|ahc|sunplay|hadalabo|nu skin|relfydess|collagen|lancome|lancôme|clarins|estee|kiehl|mac |biore|olay|belotero|glycel|dermes|reenex|ponds|lip|eye|serum|cream|uv|skin|beauty|makeup)/.test(t)) {{
+      return ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"];
     }}
-    const botEl = h1.querySelector('[data-i18n="hero_h1_bottom"]');
-    if (botEl) {{
-      const origBot = parseFloat(getComputedStyle(botEl).fontSize);
-      if (origBot > 0) {{
-        botEl.style.fontSize = (origBot * 0.8).toFixed(2) + 'px';
-      }}
-    }}
-    h1.dataset.shrunk20 = '1';
+    return ["塑造畫面情緒", "光影之間，定義商業質感"];
   }}
 
-  function rotateHeroTagline() {{
+  function syncHeroTaglineToStage() {{
     const h1 = document.querySelector('h1');
-    if (!h1 || h1.dataset.taglineRotated === '1') return;
+    const stage = document.getElementById('hero-stage');
+    if (!h1 || !stage) return;
     const topEl = h1.querySelector('[data-i18n="hero_h1_top"]');
     const botEl = h1.querySelector('[data-i18n="hero_h1_bottom"]');
     if (!topEl || !botEl) return;
-    const pair = HERO_TAGLINES[Math.floor(Math.random() * HERO_TAGLINES.length)];
-    topEl.textContent = pair[0];
-    botEl.textContent = pair[1];
-    h1.dataset.taglineRotated = '1';
+
+    const stageTitleEl = stage.querySelector('h2');
+    const title = stageTitleEl ? stageTitleEl.textContent.trim() : '';
+    const pair = pickTaglineForTitle(title);
+
+    if (topEl.textContent !== pair[0]) topEl.textContent = pair[0];
+    if (botEl.textContent !== pair[1]) botEl.textContent = pair[1];
   }}
 
   function upgradeThumbsToHD() {{
@@ -339,8 +328,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
         sp.style.display = 'none';
       }}
     }});
-    rotateHeroTagline();
-    shrinkHeroFont20Percent();
+    syncHeroTaglineToStage();
     upgradeSectionLabelsAndHints();
     hideVimeoBranding();
     hideAllPlayOverlays();
@@ -354,12 +342,14 @@ def build_hide_ui_and_hd_block(thumb_map, total):
   setTimeout(cleanPortfolioUI, 1000);
   document.addEventListener('click', () => {{
     setTimeout(() => {{
+      syncHeroTaglineToStage();
       hideAllPlayOverlays();
       hideVimeoBranding();
       upgradeSectionLabelsAndHints();
       hideCardBadges();
     }}, 80);
     setTimeout(() => {{
+      syncHeroTaglineToStage();
       hideAllPlayOverlays();
       hideVimeoBranding();
       upgradeSectionLabelsAndHints();
@@ -466,8 +456,7 @@ def main():
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
-    updated_html = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', updated_html)
-    updated_html = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', updated_html)
+    # 絕不改動你現有嘅 Google Fonts <link>，只替換注入區塊
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
     updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
     if "</head>" in updated_html:
