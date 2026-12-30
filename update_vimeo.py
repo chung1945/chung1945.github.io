@@ -71,7 +71,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     font-size: 0.96em;
   }}
 
-  /* Footer 落款版權列：繼承網頁原本字體 + 統一低調灰白色（唔用黃色） */
+  /* Footer 落款版權列：繼承網頁原本字體 + 統一低調灰白色 */
   .studio-footer-mark {{
     text-align: center;
     padding: 36px 16px 48px;
@@ -87,9 +87,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     margin-left: 0.35em;
   }}
 
-  /* =========================================================
-     影院級 Screening Room（審片室）播片彈窗設計
-     ========================================================= */
+  /* 影院級 Screening Room（審片室）播片彈窗設計 */
   div.fixed:has(iframe[src*="player.vimeo.com"]) {{
     background: rgba(0, 0, 0, 0.96) !important;
     backdrop-filter: blur(10px) !important;
@@ -135,7 +133,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
   const VIMEO_HD_THUMBS = {thumb_json};
   const TOTAL_WORKS = {total};
 
-  // 6 組標語：只替換文字內容，完全保留網頁原本 h1 同 span 嘅字體與排版
+  // 6 組標語：精準對應 hero_h1_top 與 hero_h1_bottom
   const HERO_TAGLINES = [
     ["塑造畫面情緒", "光影之間，定義商業質感"],
     ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"],
@@ -145,36 +143,34 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     ["以色彩引導視線", "毫秒之間，定調商業片的視覺張力"]
   ];
 
-  function shrinkHeroFont10Percent() {{
+  // 金句字體大小精準細 20%（同時套用主句與副句）
+  function shrinkHeroFont20Percent() {{
     const h1 = document.querySelector('h1');
-    if (!h1 || h1.dataset.shrunk10 === '1') return;
-    const origSize = parseFloat(getComputedStyle(h1).fontSize);
-    if (origSize > 0) {{
-      h1.style.fontSize = (origSize * 0.9).toFixed(2) + 'px';
-      h1.dataset.shrunk10 = '1';
+    if (!h1 || h1.dataset.shrunk20 === '1') return;
+    const origH1 = parseFloat(getComputedStyle(h1).fontSize);
+    if (origH1 > 0) {{
+      h1.style.fontSize = (origH1 * 0.8).toFixed(2) + 'px';
     }}
+    const botEl = h1.querySelector('[data-i18n="hero_h1_bottom"]');
+    if (botEl) {{
+      const origBot = parseFloat(getComputedStyle(botEl).fontSize);
+      if (origBot > 0) {{
+        botEl.style.fontSize = (origBot * 0.8).toFixed(2) + 'px';
+      }}
+    }}
+    h1.dataset.shrunk20 = '1';
   }}
 
   function rotateHeroTagline() {{
     const h1 = document.querySelector('h1');
     if (!h1 || h1.dataset.taglineRotated === '1') return;
+    const topEl = h1.querySelector('[data-i18n="hero_h1_top"]');
+    const botEl = h1.querySelector('[data-i18n="hero_h1_bottom"]');
+    if (!topEl || !botEl) return;
     const pair = HERO_TAGLINES[Math.floor(Math.random() * HERO_TAGLINES.length)];
-    const subSpan = h1.querySelector('span');
-    if (subSpan) {{
-      let replacedMain = false;
-      for (const node of h1.childNodes) {{
-        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0) {{
-          node.textContent = pair[0];
-          replacedMain = true;
-          break;
-        }}
-      }}
-      if (!replacedMain && h1.firstElementChild && h1.firstElementChild !== subSpan) {{
-        h1.firstElementChild.textContent = pair[0];
-      }}
-      subSpan.textContent = pair[1];
-      h1.dataset.taglineRotated = '1';
-    }}
+    topEl.textContent = pair[0];
+    botEl.textContent = pair[1];
+    h1.dataset.taglineRotated = '1';
   }}
 
   function upgradeThumbsToHD() {{
@@ -344,7 +340,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
       }}
     }});
     rotateHeroTagline();
-    shrinkHeroFont10Percent();
+    shrinkHeroFont20Percent();
     upgradeSectionLabelsAndHints();
     hideVimeoBranding();
     hideAllPlayOverlays();
@@ -470,7 +466,6 @@ def main():
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
-    # 清除舊版字體連結與注入區塊，再自動插回原本 4 隻字體
     updated_html = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', updated_html)
     updated_html = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', updated_html)
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
