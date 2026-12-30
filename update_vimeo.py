@@ -7,7 +7,7 @@ TOKEN = os.environ["VIMEO_TOKEN"]
 USER_ID = "user14515180"
 HTML_FILE = "index.html"
 
-def build_hide_ui_and_hd_block(thumb_map):
+def build_hide_ui_and_hd_block(thumb_map, total):
     thumb_json = json.dumps(thumb_map, ensure_ascii=False)
     return f"""<style id="auto-hide-ui">
   button[title*="精選"],
@@ -26,6 +26,20 @@ def build_hide_ui_and_hd_block(thumb_map):
     display: none !important;
     opacity: 0 !important;
     pointer-events: none !important;
+  }}
+
+  /* 移除原本肉酸嘅斜體襯線字，改為俐落直身電影感標籤 */
+  [data-i18n="works_sub"],
+  .clean-works-sub {{
+    font-family: inherit !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    font-size: 0.42em !important;
+    letter-spacing: 0.22em !important;
+    text-transform: uppercase !important;
+    color: rgba(255, 255, 255, 0.48) !important;
+    margin-left: 0.9em !important;
+    vertical-align: middle !important;
   }}
 
   /* 公司名「1945 壹玖肆伍」樣式：跟足網頁 h1 字體 + 與 CHUNG CHOW 呼應嘅金黃色 */
@@ -113,6 +127,7 @@ def build_hide_ui_and_hd_block(thumb_map):
   try {{ localStorage.clear(); }} catch (e) {{}}
 
   const VIMEO_HD_THUMBS = {thumb_json};
+  const TOTAL_WORKS = {total};
 
   function upgradeThumbsToHD() {{
     document.querySelectorAll('img').forEach(img => {{
@@ -178,7 +193,6 @@ def build_hide_ui_and_hd_block(thumb_map):
   }}
 
   function hideCardBadges() {{
-    // 隱藏精選大卡片 SLATE #009、細卡片 #001、時間 00:30，以及右下角嘅 ID 1256655647
     document.querySelectorAll('span, div, p').forEach(el => {{
       if (el.children.length === 0) {{
         const txt = (el.textContent || '').trim();
@@ -238,6 +252,9 @@ def build_hide_ui_and_hd_block(thumb_map):
   }}
 
   function upgradeSectionLabelsAndHints() {{
+    const h1 = document.querySelector('h1');
+    const heroFont = h1 ? getComputedStyle(h1).fontFamily : 'inherit';
+
     document.querySelectorAll('button, a').forEach(btn => {{
       const txt = (btn.textContent || '').trim();
       if (txt.includes('隨機換一組') || txt.includes('換一組')) {{
@@ -245,7 +262,7 @@ def build_hide_ui_and_hd_block(thumb_map):
       }}
     }});
 
-    document.querySelectorAll('p, span, div').forEach(el => {{
+    document.querySelectorAll('[data-i18n="works_sub"], p, span, div').forEach(el => {{
       if (el.children.length === 0) {{
         const txt = el.textContent || '';
         if (txt.includes('大舞台精選') || (txt.includes('隨機抽取') && txt.includes('自訂'))) {{
@@ -261,8 +278,11 @@ def build_hide_ui_and_hd_block(thumb_map):
         if (txt.includes('按卡片右上角') && txt.includes('精選大舞台')) {{
           el.classList.add('auto-hidden-hint');
         }}
-        if (/全部\\s*\\d+\\s*條真實作品/.test(txt)) {{
-          el.textContent = 'Archive';
+        if (/全部\\s*\\d+\\s*條真實作品/.test(txt) || txt.trim() === 'Archive') {{
+          el.textContent = '— ' + TOTAL_WORKS + ' PROJECTS';
+          el.classList.remove('font-serif', 'italic');
+          el.classList.add('clean-works-sub');
+          el.style.fontFamily = heroFont;
         }}
       }}
     }});
@@ -406,13 +426,13 @@ def main():
     new_block = "\n" + ",\n".join("      " + json.dumps(r, ensure_ascii=False) for r in new_rows)
     updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
 
+    total = len(new_rows)
+    feat_total = sum(1 for r in new_rows if r[6])
+
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
     updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
     if "</head>" in updated_html:
-        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map)}\n</head>", 1)
-
-    total = len(new_rows)
-    feat_total = sum(1 for r in new_rows if r[6])
+        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map, total)}\n</head>", 1)
 
     updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
     updated_html = re.sub(
@@ -449,7 +469,7 @@ def main():
 
     updated_html = re.sub(
         r"WORKS.*?(\d+)\s*條真實作品",
-        'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">Archive',
+        f'WORKS <span class="clean-works-sub" data-i18n="works_sub">— {total} PROJECTS',
         updated_html
     )
     updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
