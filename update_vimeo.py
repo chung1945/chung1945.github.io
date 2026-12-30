@@ -23,20 +23,20 @@ def build_hide_ui_and_hd_block(thumb_map):
     display: none !important;
   }}
 
-  /* 放大播片彈窗 (Modal / Lightbox) 到大螢幕劇院尺寸 */
-  .enlarged-video-modal {{
-    width: 92vw !important;
-    max-width: 1280px !important;
-  }}
-  .enlarged-video-frame-wrap {{
+  /* 保持自然清晰比例，唔強行拉伸超過原生高畫質尺寸 */
+  div:has(> iframe[src*="player.vimeo.com"]) {{
     width: 100% !important;
+    max-width: 1280px !important;
+    max-height: 85vh !important;
     aspect-ratio: 16 / 9 !important;
-    max-height: 82vh !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
   }}
-  .enlarged-video-frame-wrap iframe,
+
   iframe[src*="player.vimeo.com"] {{
     width: 100% !important;
     height: 100% !important;
+    border: 0 !important;
   }}
 </style>
 <script id="auto-hide-script">
@@ -44,10 +44,8 @@ def build_hide_ui_and_hd_block(thumb_map):
 
   const VIMEO_HD_THUMBS = {thumb_json};
 
-  function upgradeMediaToHD() {{
-    // 1. 強制將所有卡片縮圖換成 Vimeo 最高清版本
+  function upgradeThumbsToHD() {{
     document.querySelectorAll('img').forEach(img => {{
-      const src = img.getAttribute('src') || '';
       let matchedId = null;
       const card = img.closest('a, article, [data-id], div');
       if (card) {{
@@ -66,30 +64,6 @@ def build_hide_ui_and_hd_block(thumb_map):
       if (matchedId && VIMEO_HD_THUMBS[matchedId] && img.src !== VIMEO_HD_THUMBS[matchedId]) {{
         img.src = VIMEO_HD_THUMBS[matchedId];
         img.removeAttribute('srcset');
-      }}
-    }});
-
-    // 2. 強制所有 Vimeo 嵌入播放器優先 4K/最高畫質播放，並放大所屬彈窗
-    document.querySelectorAll('iframe[src*="player.vimeo.com"]').forEach(iframe => {{
-      let src = iframe.getAttribute('src') || '';
-      if (!src.includes('quality=')) {{
-        const sep = src.includes('?') ? '&' : '?';
-        iframe.setAttribute('src', src + sep + 'quality=4k&dnt=1');
-      }} else if (src.includes('quality=1080p')) {{
-        iframe.setAttribute('src', src.replace('quality=1080p', 'quality=4k'));
-      }}
-      const wrap = iframe.parentElement;
-      if (wrap) {{
-        wrap.classList.add('enlarged-video-frame-wrap');
-        const modal = wrap.parentElement;
-        if (modal && modal.tagName !== 'BODY') {{
-          modal.classList.add('enlarged-video-modal');
-          const outer = modal.parentElement;
-          if (outer && outer.tagName !== 'BODY' && getComputedStyle(outer).position === 'fixed') {{
-            modal.style.width = '92vw';
-            modal.style.maxWidth = '1280px';
-          }}
-        }}
       }}
     }});
   }}
@@ -115,20 +89,12 @@ def build_hide_ui_and_hd_block(thumb_map):
         sp.style.display = 'none';
       }}
     }});
-    upgradeMediaToHD();
+    upgradeThumbsToHD();
   }}
 
   document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
-  setTimeout(cleanPortfolioUI, 200);
-  setTimeout(cleanPortfolioUI, 800);
-  setTimeout(cleanPortfolioUI, 1800);
-
-  const hdObserver = new MutationObserver(() => {{
-    upgradeMediaToHD();
-  }});
-  document.addEventListener('DOMContentLoaded', () => {{
-    hdObserver.observe(document.body, {{ childList: true, subtree: true }});
-  }});
+  setTimeout(cleanPortfolioUI, 300);
+  setTimeout(cleanPortfolioUI, 1000);
 </script>"""
 
 def get_best_thumbnail(item):
@@ -234,7 +200,7 @@ def main():
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
-    # 將所有 Vimeo 播放器連結改為優先 4K 播放
+    # 靜態將所有 Vimeo 播放器連結改為優先 4K 播放
     updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
     updated_html = re.sub(
         r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
