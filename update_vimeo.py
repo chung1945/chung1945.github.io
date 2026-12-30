@@ -23,11 +23,20 @@ def build_hide_ui_and_hd_block(thumb_map):
     display: none !important;
   }}
 
-  /* 保持自然清晰比例，唔強行拉伸超過原生高畫質尺寸 */
+  /* 1. 打通成個播片彈窗外框（解決被 Tailwind max-w 鎖死喺中間） */
+  div:has(> div > iframe[src*="player.vimeo.com"]),
+  div:has(> div > div > iframe[src*="player.vimeo.com"]) {{
+    width: 90vw !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }}
+
+  /* 2. 播放器保持 16:9 原生清晰比例，唔超出螢幕高度 */
   div:has(> iframe[src*="player.vimeo.com"]) {{
     width: 100% !important;
-    max-width: 1280px !important;
-    max-height: 85vh !important;
+    max-width: 100% !important;
+    max-height: 82vh !important;
     aspect-ratio: 16 / 9 !important;
     margin-left: auto !important;
     margin-right: auto !important;
@@ -200,7 +209,6 @@ def main():
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
-    # 靜態將所有 Vimeo 播放器連結改為優先 4K 播放
     updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
     updated_html = re.sub(
         r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
