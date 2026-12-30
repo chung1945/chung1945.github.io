@@ -139,20 +139,20 @@
     display: none !important;
   }
 
-  /* 1. 打通成個播片彈窗外框（解決被 Tailwind max-w 鎖死喺中間） */
+  /* 1. 外框再放大至 96vw（上限 1920px，盡用大 Mon 空間） */
   div:has(> div > iframe[src*="player.vimeo.com"]),
   div:has(> div > div > iframe[src*="player.vimeo.com"]) {
-    width: 90vw !important;
-    max-width: 1600px !important;
+    width: 96vw !important;
+    max-width: 1920px !important;
     margin-left: auto !important;
     margin-right: auto !important;
   }
 
-  /* 2. 播放器保持 16:9 原生清晰比例，唔超出螢幕高度 */
+  /* 2. 播放器保持 16:9 原生清晰比例，高度放寬至 88vh */
   div:has(> iframe[src*="player.vimeo.com"]) {
     width: 100% !important;
     max-width: 100% !important;
-    max-height: 82vh !important;
+    max-height: 88vh !important;
     aspect-ratio: 16 / 9 !important;
     margin-left: auto !important;
     margin-right: auto !important;
