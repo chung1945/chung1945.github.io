@@ -23,7 +23,7 @@ def build_hide_ui_and_hd_block(thumb_map):
     display: none !important;
   }}
 
-  /* 1. 外框再放大至 96vw（上限 1920px，盡用大 Mon 空間） */
+  /* 1. 外框放大至 96vw（上限 1920px，盡用大 Mon 空間） */
   div:has(> div > iframe[src*="player.vimeo.com"]),
   div:has(> div > div > iframe[src*="player.vimeo.com"]) {{
     width: 96vw !important;
@@ -77,6 +77,21 @@ def build_hide_ui_and_hd_block(thumb_map):
     }});
   }}
 
+  function hideHeroPlayButton() {{
+    // 隱藏精選大舞台中間嘅圓形 Play 三角形覆蓋掣（保持點擊卡片播片功能）
+    document.querySelectorAll('button, div, span').forEach(el => {{
+      if (el.querySelector('svg') && el.children.length <= 2) {{
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const isCentered = (style.position === 'absolute' || (el.parentElement && getComputedStyle(el.parentElement).position === 'absolute'));
+        const isRound = style.borderRadius.includes('50%') || style.borderRadius.includes('9999') || el.className.toString().includes('rounded-full');
+        if (isRound && isCentered && rect.width >= 40 && rect.width <= 120 && rect.height >= 40 && rect.height <= 120) {{
+          el.style.display = 'none';
+        }}
+      }}
+    }});
+  }}
+
   function cleanPortfolioUI() {{
     document.querySelectorAll('button').forEach(btn => {{
       if (btn.textContent.includes('其他精選')) {{
@@ -98,6 +113,7 @@ def build_hide_ui_and_hd_block(thumb_map):
         sp.style.display = 'none';
       }}
     }});
+    hideHeroPlayButton();
     upgradeThumbsToHD();
   }}
 
@@ -202,71 +218,4 @@ def main():
     updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
 
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
-    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
-    if "</head>" in updated_html:
-        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map)}\n</head>", 1)
-
-    total = len(new_rows)
-    feat_total = sum(1 for r in new_rows if r[6])
-
-    updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
-    updated_html = re.sub(
-        r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
-        lambda m: (
-            m.group(0)
-            if (m.group(2) and "quality=" in m.group(2))
-            else f"{m.group(1)}{m.group(2) + '&' if m.group(2) else '?'}quality=4k"
-        ),
-        updated_html
-    )
-
-    new_share_title = f"CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · {total} Works"
-    updated_html = re.sub(
-        r"<title>.*?</title>",
-        f"<title>{new_share_title}</title>",
-        updated_html,
-        flags=re.DOTALL | re.IGNORECASE
-    )
-    updated_html = re.sub(
-        r'<meta[^>]*property=["\']og:title["\'][^>]*>',
-        f'<meta property="og:title" content="{new_share_title}">',
-        updated_html,
-        flags=re.IGNORECASE
-    )
-    updated_html = re.sub(
-        r'<meta[^>]*name=["\']twitter:title["\'][^>]*>',
-        f'<meta name="twitter:title" content="{new_share_title}">',
-        updated_html,
-        flags=re.IGNORECASE
-    )
-    if 'property="og:title"' not in updated_html.lower() and "</head>" in updated_html:
-        updated_html = updated_html.replace("</head>", f'<meta property="og:title" content="{new_share_title}">\n</head>', 1)
-
-    updated_html = re.sub(
-        r"WORKS.*?(\d+)\s*條真實作品",
-        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
-        updated_html
-    )
-    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
-    updated_html = re.sub(r"(\d+)\s*Works", f"{total} Works", updated_html, flags=re.IGNORECASE)
-    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
-    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
-    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
-    updated_html = re.sub(
-        r"Senior Commercial Colorist\s*(?:·|&middot;)\s*Hong Kong\s*(?:·|&middot;)\s*20\+\s*Years",
-        "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
-        updated_html,
-        flags=re.IGNORECASE
-    )
-
-    if updated_html == html:
-        print(f"Already synced. Total: {total}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
-        return
-
-    with open(HTML_FILE, "w", encoding="utf-8") as f:
-        f.write(updated_html)
-
-    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
-
-if __name__ == "__main__":
-    main()
+    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html,
