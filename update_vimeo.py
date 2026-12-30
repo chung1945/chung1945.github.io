@@ -28,20 +28,21 @@ def build_hide_ui_and_hd_block(thumb_map):
     pointer-events: none !important;
   }}
 
-  /* 公司名「1945 壹玖肆伍」樣式：直接繼承 h1 主標題嘅中英數字體 */
+  /* 公司名「1945 壹玖肆伍」樣式：跟足網頁 h1 字體 + 與 CHUNG CHOW 呼應嘅金黃色 */
   .studio-mark-inline {{
     display: inline-flex;
     align-items: baseline;
     gap: 0.4em;
     margin-left: 1.2em;
     padding-left: 1.2em;
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
+    border-left: 1px solid rgba(229, 184, 105, 0.35);
+    color: #E5B869 !important;
     font-weight: 500;
     letter-spacing: 0.14em;
-    opacity: 0.85;
     white-space: nowrap;
   }}
   .studio-mark-inline .studio-zh {{
+    color: #E5B869 !important;
     font-weight: 500;
     letter-spacing: 0.18em;
     font-size: 0.96em;
@@ -57,6 +58,9 @@ def build_hide_ui_and_hd_block(thumb_map):
     color: rgba(255, 255, 255, 0.45);
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     margin-top: 40px;
+  }}
+  .studio-footer-mark .studio-gold {{
+    color: #E5B869;
   }}
   .studio-footer-mark .studio-zh {{
     letter-spacing: 0.22em;
@@ -135,9 +139,18 @@ def build_hide_ui_and_hd_block(thumb_map):
   }}
 
   function injectStudioBranding() {{
-    // 動態讀取網頁 h1 主標題實際使用嘅字體（數字同中文都會 100% 跟足）
     const h1 = document.querySelector('h1');
     const heroFont = h1 ? getComputedStyle(h1).fontFamily : 'inherit';
+
+    let goldColor = '#E5B869';
+    document.querySelectorAll('span, p, div, a').forEach(el => {{
+      if (el.children.length === 0 && (el.textContent || '').trim().toUpperCase() === 'CHUNG CHOW') {{
+        const c = getComputedStyle(el).color;
+        if (c && c !== 'rgb(255, 255, 255)') {{
+          goldColor = c;
+        }}
+      }}
+    }});
 
     if (!document.querySelector('.studio-mark-inline')) {{
       document.querySelectorAll('p, span, div').forEach(el => {{
@@ -147,6 +160,7 @@ def build_hide_ui_and_hd_block(thumb_map):
             const mark = document.createElement('span');
             mark.className = 'studio-mark-inline';
             mark.style.fontFamily = heroFont;
+            mark.style.color = goldColor;
             mark.innerHTML = '<span>1945</span><span class="studio-zh">壹玖肆伍</span>';
             el.appendChild(mark);
           }}
@@ -158,16 +172,21 @@ def build_hide_ui_and_hd_block(thumb_map):
       const foot = document.createElement('div');
       foot.className = 'studio-footer-mark';
       foot.style.fontFamily = heroFont;
-      foot.innerHTML = '&copy; 2026 CHUNG CHOW &nbsp;&middot;&nbsp; 1945<span class="studio-zh">壹玖肆伍</span>';
+      foot.innerHTML = '&copy; 2026 CHUNG CHOW &nbsp;&middot;&nbsp; <span class="studio-gold" style="color:' + goldColor + '">1945<span class="studio-zh">壹玖肆伍</span></span>';
       document.body.appendChild(foot);
     }}
   }}
 
   function hideCardBadges() {{
-    document.querySelectorAll('span, div').forEach(el => {{
+    // 隱藏精選大卡片 SLATE #009、細卡片 #001、時間 00:30，以及右下角嘅 ID 1256655647
+    document.querySelectorAll('span, div, p').forEach(el => {{
       if (el.children.length === 0) {{
         const txt = (el.textContent || '').trim();
-        if (/^(?:SLATE\\s*)?#\\d{{2,4}}$/i.test(txt) || /^\\d{{1,2}}:\\d{{2}}$/.test(txt)) {{
+        if (
+          /^(?:SLATE\\s*)?#\\d{{2,4}}$/i.test(txt) ||
+          /^\\d{{1,2}}:\\d{{2}}$/.test(txt) ||
+          /^ID\\s*\\d{{5,}}$/i.test(txt)
+        ) {{
           el.classList.add('auto-hidden-badge');
         }}
       }}
@@ -241,6 +260,9 @@ def build_hide_ui_and_hd_block(thumb_map):
         }}
         if (txt.includes('按卡片右上角') && txt.includes('精選大舞台')) {{
           el.classList.add('auto-hidden-hint');
+        }}
+        if (/全部\\s*\\d+\\s*條真實作品/.test(txt)) {{
+          el.textContent = 'Archive';
         }}
       }}
     }});
@@ -427,7 +449,7 @@ def main():
 
     updated_html = re.sub(
         r"WORKS.*?(\d+)\s*條真實作品",
-        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
+        'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">Archive',
         updated_html
     )
     updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
