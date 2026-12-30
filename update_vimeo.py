@@ -7,7 +7,9 @@ TOKEN = os.environ["VIMEO_TOKEN"]
 USER_ID = "user14515180"
 HTML_FILE = "index.html"
 
-HIDE_UI_CSS = """<style id="auto-hide-ui">
+def build_hide_ui_and_hd_block(thumb_map):
+    thumb_json = json.dumps(thumb_map, ensure_ascii=False)
+    return f"""<style id="auto-hide-ui">
   button[title*="精選"],
   button[aria-label*="精選"],
   button[onclick*="toggleStar"],
@@ -17,39 +19,100 @@ HIDE_UI_CSS = """<style id="auto-hide-ui">
   button[data-filter="untitled"],
   button[data-cat="other"],
   button[data-filter="other"],
-  .auto-hidden-btn {
+  .auto-hidden-btn {{
     display: none !important;
-  }
+  }}
 </style>
 <script id="auto-hide-script">
-  try { localStorage.clear(); } catch (e) {}
+  try {{ localStorage.clear(); }} catch (e) {{}}
 
-  function cleanPortfolioUI() {
-    document.querySelectorAll('button').forEach(btn => {
-      if (btn.textContent.includes('其他精選')) {
+  // 最高清 Vimeo 縮圖對照表（由 update_vimeo.py 自動更新）
+  const VIMEO_HD_THUMBS = {thumb_json};
+
+  function upgradeMediaToHD() {{
+    // 1. 強制將所有卡片縮圖換成 Vimeo 最高清版本
+    document.querySelectorAll('img').forEach(img => {{
+      const src = img.getAttribute('src') || '';
+      const alt = img.getAttribute('alt') || '';
+      let matchedId = null;
+
+      // 嘗試從圖片 URL 或父層連結/文字搵出 Vimeo ID
+      const mVimeo = src.match(/vimeocdn\\.com\\/video\\/(\\d+)/);
+      const card = img.closest('a, article, [data-id], div');
+      if (card) {{
+        const href = card.getAttribute('href') || (card.querySelector('a[href*="vimeo.com"]') ? card.querySelector('a[href*="vimeo.com"]').getAttribute('href') : '');
+        const mHref = href && href.match(/vimeo\\.com\\/(?:video\\/)?(\\d+)/);
+        if (mHref && VIMEO_HD_THUMBS[mHref[1]]) {{
+          matchedId = mHref[1];
+        }}
+        if (!matchedId && card.textContent) {{
+          const mTxt = card.textContent.match(/ID\\s*(\\d{{6,}})/i);
+          if (mTxt && VIMEO_HD_THUMBS[mTxt[1]]) {{
+            matchedId = mTxt[1];
+          }}
+        }}
+      }}
+      if (matchedId && VIMEO_HD_THUMBS[matchedId] && img.src !== VIMEO_HD_THUMBS[matchedId]) {{
+        img.src = VIMEO_HD_THUMBS[matchedId];
+        img.removeAttribute('srcset');
+      }}
+    }});
+
+    // 2. 強制所有 Vimeo 嵌入播放器 (iframe) 優先以最高清畫質播放
+    document.querySelectorAll('iframe[src*="player.vimeo.com"]').forEach(iframe => {{
+      let src = iframe.getAttribute('src') || '';
+      if (!src.includes('quality=')) {{
+        const sep = src.includes('?') ? '&' : '?';
+        iframe.setAttribute('src', src + sep + 'quality=1080p&dnt=1');
+      }}
+    }});
+  }}
+
+  function cleanPortfolioUI() {{
+    document.querySelectorAll('button').forEach(btn => {{
+      if (btn.textContent.includes('其他精選')) {{
         btn.style.display = 'none';
-      }
-    });
-    document.querySelectorAll('p, span, div').forEach(el => {
-      if (el.children.length === 0 && el.textContent.includes('按卡片右上角') && el.textContent.includes('精選大舞台')) {
+      }}
+    }});
+    document.querySelectorAll('p, span, div').forEach(el => {{
+      if (el.children.length === 0 && el.textContent.includes('按卡片右上角') && el.textContent.includes('精選大舞台')) {{
         el.style.display = 'none';
-      }
-    });
-    document.querySelectorAll('p, span, div').forEach(el => {
-      if (el.children.length === 0 && el.textContent.toUpperCase().includes('SENIOR COMMERCIAL COLORIST') && el.textContent.toUpperCase().includes('HONG KONG')) {
+      }}
+    }});
+    document.querySelectorAll('p, span, div').forEach(el => {{
+      if (el.children.length === 0 && el.textContent.toUpperCase().includes('SENIOR COMMERCIAL COLORIST') && el.textContent.toUpperCase().includes('HONG KONG')) {{
         el.textContent = 'FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS';
-      }
-    });
-    document.querySelectorAll('h1 span, h2 span').forEach(sp => {
-      if (sp.textContent.trim() === '.' || sp.textContent.trim() === '·') {
+      }}
+    }});
+    document.querySelectorAll('h1 span, h2 span').forEach(sp => {{
+      if (sp.textContent.trim() === '.' || sp.textContent.trim() === '·') {{
         sp.style.display = 'none';
-      }
-    });
-  }
+      }}
+    }});
+    upgradeMediaToHD();
+  }}
+
   document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
   setTimeout(cleanPortfolioUI, 200);
   setTimeout(cleanPortfolioUI, 800);
+  setTimeout(cleanPortfolioUI, 1800);
+
+  // 監聽頁面動態變化（例如切換分類、開燈箱播片時即時套用高清）
+  const hdObserver = new MutationObserver(() => {{
+    upgradeMediaToHD();
+  }});
+  document.addEventListener('DOMContentLoaded', () => {{
+    hdObserver.observe(document.body, {{ childList: true, subtree: true }});
+  }});
 </script>"""
+
+def get_best_thumbnail(item):
+    sizes = item.get("pictures", {}).get("sizes", [])
+    if not sizes:
+        return ""
+    # 按寬度由大到小排序，攞最高解像度嗰張（例如 1920x1080）
+    best = max(sizes, key=lambda s: s.get("width", 0))
+    return best.get("link", "")
 
 def fetch_all_vimeo_videos():
     videos = []
@@ -68,11 +131,13 @@ def fetch_all_vimeo_videos():
             dur_str = f"{dur_sec//60:02d}:{dur_sec%60:02d}" if dur_sec else ""
             tags = [t.get("name", "").strip().lower() for t in item.get("tags", [])]
             is_featured = any(t in ("featured", "精選") for t in tags)
+            hd_thumb = get_best_thumbnail(item)
             videos.append({
                 "id": vid,
                 "name": name,
                 "duration": dur_str,
-                "featured": is_featured
+                "featured": is_featured,
+                "thumb": hd_thumb
             })
         next_page = data.get("paging", {}).get("next")
         url = f"https://api.vimeo.com{next_page}" if next_page else None
@@ -116,10 +181,13 @@ def main():
     if not vimeo_list:
         raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
 
+    thumb_map = {}
     new_rows = []
     added_count = 0
     for v in vimeo_list:
         vid = v["id"]
+        if v["thumb"]:
+            thumb_map[vid] = v["thumb"]
         if vid in existing_rows:
             row = existing_rows[vid]
             row[6] = bool(v["featured"])
@@ -137,12 +205,22 @@ def main():
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
     updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
     if "</head>" in updated_html:
-        updated_html = updated_html.replace("</head>", f"{HIDE_UI_CSS}\n</head>", 1)
+        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map)}\n</head>", 1)
 
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
-    # 全面更新 WhatsApp / 社交平台預覽標題與作品數
+    # 確保原始代碼入面所有 player.vimeo.com/video/ID 連結都預設帶上 quality=1080p
+    updated_html = re.sub(
+        r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
+        lambda m: (
+            m.group(0)
+            if (m.group(2) and "quality=" in m.group(2))
+            else f"{m.group(1)}{m.group(2) + '&' if m.group(2) else '?'}quality=1080p"
+        ),
+        updated_html
+    )
+
     new_share_title = f"CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · {total} Works"
     updated_html = re.sub(
         r"<title>.*?</title>",
@@ -162,11 +240,9 @@ def main():
         updated_html,
         flags=re.IGNORECASE
     )
-    # 兜底：如果原本無 og:title，自動補返上去
     if 'property="og:title"' not in updated_html.lower() and "</head>" in updated_html:
         updated_html = updated_html.replace("</head>", f'<meta property="og:title" content="{new_share_title}">\n</head>', 1)
 
-    # 全面替換所有「97 Works」或舊嘅數字字眼
     updated_html = re.sub(
         r"WORKS.*?(\d+)\s*條真實作品",
         f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
@@ -185,13 +261,13 @@ def main():
     )
 
     if updated_html == html:
-        print(f"Already synced. Total: {total}, Featured: {feat_total}")
+        print(f"Already synced. Total: {total}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
         return
 
     with open(HTML_FILE, "w", encoding="utf-8") as f:
         f.write(updated_html)
 
-    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}")
+    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
 
 if __name__ == "__main__":
     main()
