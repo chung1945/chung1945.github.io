@@ -19,12 +19,9 @@ def build_hide_ui_and_hd_block(thumb_map):
   button[data-filter="untitled"],
   button[data-cat="other"],
   button[data-filter="other"],
-  .auto-hidden-btn {{
-    display: none !important;
-  }}
-
-  /* 隱藏精選大舞台及播片彈窗入面嘅圓形 Play 三角形覆蓋掣 */
-  .auto-hidden-play-btn {{
+  .auto-hidden-btn,
+  .auto-hidden-play-btn,
+  .auto-hidden-hint {{
     display: none !important;
     opacity: 0 !important;
     pointer-events: none !important;
@@ -33,14 +30,12 @@ def build_hide_ui_and_hd_block(thumb_map):
   /* =========================================================
      影院級 Screening Room（審片室）播片彈窗設計
      ========================================================= */
-  /* 背景遮罩轉為純黑無雜色，模擬調色室睇片環境 */
   div.fixed:has(iframe[src*="player.vimeo.com"]) {{
     background: rgba(0, 0, 0, 0.96) !important;
     backdrop-filter: blur(10px) !important;
     -webkit-backdrop-filter: blur(10px) !important;
   }}
 
-  /* 外框去掉多餘灰底、邊框及圓角，極簡純黑滿版 */
   div:has(> div > iframe[src*="player.vimeo.com"]),
   div:has(> div > div > iframe[src*="player.vimeo.com"]) {{
     width: 96vw !important;
@@ -54,7 +49,6 @@ def build_hide_ui_and_hd_block(thumb_map):
     margin-right: auto !important;
   }}
 
-  /* 播放器保持 16:9 原生高清比例，零邊框直出 */
   div:has(> iframe[src*="player.vimeo.com"]) {{
     width: 100% !important;
     max-width: 100% !important;
@@ -73,11 +67,6 @@ def build_hide_ui_and_hd_block(thumb_map):
     height: 100% !important;
     border: 0 !important;
     background: #000000 !important;
-  }}
-
-  /* 隱藏多餘「行貨」提示文字 */
-  .auto-hidden-hint {{
-    display: none !important;
   }}
 </style>
 <script id="auto-hide-script">
@@ -110,14 +99,48 @@ def build_hide_ui_and_hd_block(thumb_map):
   }}
 
   function hideAllPlayOverlays() {{
+    // 1. 隱藏所有帶圓形樣式嘅 Play 三角形覆蓋層（唔限於 absolute）
     document.querySelectorAll('button, div, span').forEach(el => {{
-      if (el.querySelector('svg') && el.children.length <= 2) {{
-        const rect = el.getBoundingClientRect();
+      const cls = (el.className || '').toString();
+      const hasSvg = !!el.querySelector('svg');
+      const isShort = el.textContent.trim().length === 0;
+      if (hasSvg && isShort) {{
         const style = getComputedStyle(el);
-        const isCentered = (style.position === 'absolute' || (el.parentElement && getComputedStyle(el.parentElement).position === 'absolute'));
-        const isRound = style.borderRadius.includes('50%') || style.borderRadius.includes('9999') || el.className.toString().includes('rounded-full');
-        if (isRound && isCentered && rect.width >= 36 && rect.width <= 140 && rect.height >= 36 && rect.height <= 140) {{
+        const isRound = cls.includes('rounded-full') || style.borderRadius.includes('50%') || style.borderRadius.includes('9999');
+        const rect = el.getBoundingClientRect();
+        if (isRound && rect.width >= 32 && rect.width <= 160 && rect.height >= 32 && rect.height <= 160) {{
           el.classList.add('auto-hidden-play-btn');
+        }}
+      }}
+    }});
+
+    // 2. 針對精選大舞台圖片上面嘅 triangle / play 覆蓋 SVG（無文字按鈕）
+    document.querySelectorAll('svg polygon, svg path').forEach(shape => {{
+      const svg = shape.closest('svg');
+      const wrap = svg && svg.parentElement;
+      if (!wrap || wrap.tagName === 'BODY') return;
+      const cls = (wrap.className || '').toString();
+      if (wrap.textContent.trim().length === 0 && (cls.includes('rounded-full') || (wrap.parentElement && (wrap.parentElement.className || '').toString().includes('inset-0')))) {{
+        wrap.classList.add('auto-hidden-play-btn');
+      }}
+    }});
+  }}
+
+  function hideVimeoBranding() {{
+    // 1. 隱藏右上角「在 Vimeo 觀看」按鈕/連結
+    document.querySelectorAll('a, button').forEach(el => {{
+      const txt = (el.textContent || '').trim();
+      if (txt.includes('在 Vimeo 觀看') || txt.includes('在 Vimeo 開啟原片') || txt.toLowerCase().includes('watch on vimeo')) {{
+        el.classList.add('auto-hidden-btn');
+      }}
+    }});
+
+    // 2. 清除左下角「FEATURED REEL · VIMEO 1237926541」入面嘅 VIMEO 字眼同數字
+    document.querySelectorAll('p, span, div').forEach(el => {{
+      if (el.children.length === 0) {{
+        const txt = el.textContent || '';
+        if (/VIMEO\\s*\\d+/i.test(txt)) {{
+          el.textContent = txt.replace(/\\s*[·•\\-]?\\s*VIMEO\\s*\\d+/gi, '').trim();
         }}
       }}
     }});
@@ -154,6 +177,7 @@ def build_hide_ui_and_hd_block(thumb_map):
       }}
     }});
     hideGenericHints();
+    hideVimeoBranding();
     hideAllPlayOverlays();
     upgradeThumbsToHD();
   }}
@@ -164,10 +188,12 @@ def build_hide_ui_and_hd_block(thumb_map):
   document.addEventListener('click', () => {{
     setTimeout(() => {{
       hideAllPlayOverlays();
+      hideVimeoBranding();
       hideGenericHints();
     }}, 80);
     setTimeout(() => {{
       hideAllPlayOverlays();
+      hideVimeoBranding();
       hideGenericHints();
     }}, 300);
   }});
@@ -245,95 +271,4 @@ def main():
 
     vimeo_list = fetch_all_vimeo_videos()
     if not vimeo_list:
-        raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
-
-    thumb_map = {}
-    new_rows = []
-    added_count = 0
-    for v in vimeo_list:
-        vid = v["id"]
-        if v["thumb"]:
-            thumb_map[vid] = v["thumb"]
-        if vid in existing_rows:
-            row = existing_rows[vid]
-            row[6] = bool(v["featured"])
-            new_rows.append(row)
-        else:
-            cat = guess_category(v["name"])
-            new_rows.append([vid, v["name"], v["name"], cat, v["duration"], "", bool(v["featured"]), False])
-            added_count += 1
-
-    new_rows.sort(key=lambda r: int(r[0]), reverse=True)
-
-    new_block = "\n" + ",\n".join("      " + json.dumps(r, ensure_ascii=False) for r in new_rows)
-    updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
-
-    updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
-    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
-    if "</head>" in updated_html:
-        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map)}\n</head>", 1)
-
-    total = len(new_rows)
-    feat_total = sum(1 for r in new_rows if r[6])
-
-    updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
-    updated_html = re.sub(
-        r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
-        lambda m: (
-            m.group(0)
-            if (m.group(2) and "quality=" in m.group(2))
-            else f"{m.group(1)}{m.group(2) + '&' if m.group(2) else '?'}quality=4k"
-        ),
-        updated_html
-    )
-
-    new_share_title = f"CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · {total} Works"
-    updated_html = re.sub(
-        r"<title>.*?</title>",
-        f"<title>{new_share_title}</title>",
-        updated_html,
-        flags=re.DOTALL | re.IGNORECASE
-    )
-    updated_html = re.sub(
-        r'<meta[^>]*property=["\']og:title["\'][^>]*>',
-        f'<meta property="og:title" content="{new_share_title}">',
-        updated_html,
-        flags=re.IGNORECASE
-    )
-    updated_html = re.sub(
-        r'<meta[^>]*name=["\']twitter:title["\'][^>]*>',
-        f'<meta name="twitter:title" content="{new_share_title}">',
-        updated_html,
-        flags=re.IGNORECASE
-    )
-    if 'property="og:title"' not in updated_html.lower() and "</head>" in updated_html:
-        updated_html = updated_html.replace("</head>", f'<meta property="og:title" content="{new_share_title}">\n</head>', 1)
-
-    updated_html = re.sub(
-        r"WORKS.*?(\d+)\s*條真實作品",
-        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
-        updated_html
-    )
-    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
-    updated_html = re.sub(r"(\d+)\s*Works", f"{total} Works", updated_html, flags=re.IGNORECASE)
-    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
-    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
-    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
-    updated_html = re.sub(
-        r"Senior Commercial Colorist\s*(?:·|&middot;)\s*Hong Kong\s*(?:·|&middot;)\s*20\+\s*Years",
-        "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
-        updated_html,
-        flags=re.IGNORECASE
-    )
-
-    if updated_html == html:
-        print(f"Already synced. Total: {total}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
-        return
-
-    with open(HTML_FILE, "w", encoding="utf-8") as f:
-        f.write(updated_html)
-
-    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
-
-if __name__ == "__main__":
-    main()
+        raise RuntimeError("Vimeo returned 0 videos; abort
