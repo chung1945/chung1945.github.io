@@ -135,12 +135,9 @@
   button[data-filter="untitled"],
   button[data-cat="other"],
   button[data-filter="other"],
-  .auto-hidden-btn {
-    display: none !important;
-  }
-
-  /* 隱藏精選大舞台及播片彈窗入面嘅圓形 Play 三角形覆蓋掣 */
-  .auto-hidden-play-btn {
+  .auto-hidden-btn,
+  .auto-hidden-play-btn,
+  .auto-hidden-hint {
     display: none !important;
     opacity: 0 !important;
     pointer-events: none !important;
@@ -149,14 +146,12 @@
   /* =========================================================
      影院級 Screening Room（審片室）播片彈窗設計
      ========================================================= */
-  /* 背景遮罩轉為純黑無雜色，模擬調色室睇片環境 */
   div.fixed:has(iframe[src*="player.vimeo.com"]) {
     background: rgba(0, 0, 0, 0.96) !important;
     backdrop-filter: blur(10px) !important;
     -webkit-backdrop-filter: blur(10px) !important;
   }
 
-  /* 外框去掉多餘灰底、邊框及圓角，極簡純黑滿版 */
   div:has(> div > iframe[src*="player.vimeo.com"]),
   div:has(> div > div > iframe[src*="player.vimeo.com"]) {
     width: 96vw !important;
@@ -170,7 +165,6 @@
     margin-right: auto !important;
   }
 
-  /* 播放器保持 16:9 原生高清比例，零邊框直出 */
   div:has(> iframe[src*="player.vimeo.com"]) {
     width: 100% !important;
     max-width: 100% !important;
@@ -189,11 +183,6 @@
     height: 100% !important;
     border: 0 !important;
     background: #000000 !important;
-  }
-
-  /* 隱藏多餘「行貨」提示文字 */
-  .auto-hidden-hint {
-    display: none !important;
   }
 </style>
 <script id="auto-hide-script">
@@ -226,14 +215,48 @@
   }
 
   function hideAllPlayOverlays() {
+    // 1. 隱藏所有帶圓形樣式嘅 Play 三角形覆蓋層（唔限於 absolute）
     document.querySelectorAll('button, div, span').forEach(el => {
-      if (el.querySelector('svg') && el.children.length <= 2) {
-        const rect = el.getBoundingClientRect();
+      const cls = (el.className || '').toString();
+      const hasSvg = !!el.querySelector('svg');
+      const isShort = el.textContent.trim().length === 0;
+      if (hasSvg && isShort) {
         const style = getComputedStyle(el);
-        const isCentered = (style.position === 'absolute' || (el.parentElement && getComputedStyle(el.parentElement).position === 'absolute'));
-        const isRound = style.borderRadius.includes('50%') || style.borderRadius.includes('9999') || el.className.toString().includes('rounded-full');
-        if (isRound && isCentered && rect.width >= 36 && rect.width <= 140 && rect.height >= 36 && rect.height <= 140) {
+        const isRound = cls.includes('rounded-full') || style.borderRadius.includes('50%') || style.borderRadius.includes('9999');
+        const rect = el.getBoundingClientRect();
+        if (isRound && rect.width >= 32 && rect.width <= 160 && rect.height >= 32 && rect.height <= 160) {
           el.classList.add('auto-hidden-play-btn');
+        }
+      }
+    });
+
+    // 2. 針對精選大舞台圖片上面嘅 triangle / play 覆蓋 SVG（無文字按鈕）
+    document.querySelectorAll('svg polygon, svg path').forEach(shape => {
+      const svg = shape.closest('svg');
+      const wrap = svg && svg.parentElement;
+      if (!wrap || wrap.tagName === 'BODY') return;
+      const cls = (wrap.className || '').toString();
+      if (wrap.textContent.trim().length === 0 && (cls.includes('rounded-full') || (wrap.parentElement && (wrap.parentElement.className || '').toString().includes('inset-0')))) {
+        wrap.classList.add('auto-hidden-play-btn');
+      }
+    });
+  }
+
+  function hideVimeoBranding() {
+    // 1. 隱藏右上角「在 Vimeo 觀看」按鈕/連結
+    document.querySelectorAll('a, button').forEach(el => {
+      const txt = (el.textContent || '').trim();
+      if (txt.includes('在 Vimeo 觀看') || txt.includes('在 Vimeo 開啟原片') || txt.toLowerCase().includes('watch on vimeo')) {
+        el.classList.add('auto-hidden-btn');
+      }
+    });
+
+    // 2. 清除左下角「FEATURED REEL · VIMEO 1237926541」入面嘅 VIMEO 字眼同數字
+    document.querySelectorAll('p, span, div').forEach(el => {
+      if (el.children.length === 0) {
+        const txt = el.textContent || '';
+        if (/VIMEO\s*\d+/i.test(txt)) {
+          el.textContent = txt.replace(/\s*[·•\-]?\s*VIMEO\s*\d+/gi, '').trim();
         }
       }
     });
@@ -270,6 +293,7 @@
       }
     });
     hideGenericHints();
+    hideVimeoBranding();
     hideAllPlayOverlays();
     upgradeThumbsToHD();
   }
@@ -280,10 +304,12 @@
   document.addEventListener('click', () => {
     setTimeout(() => {
       hideAllPlayOverlays();
+      hideVimeoBranding();
       hideGenericHints();
     }, 80);
     setTimeout(() => {
       hideAllPlayOverlays();
+      hideVimeoBranding();
       hideGenericHints();
     }, 300);
   });
