@@ -9,10 +9,7 @@ HTML_FILE = "index.html"
 
 def build_hide_ui_and_hd_block(thumb_map, total):
     thumb_json = json.dumps(thumb_map, ensure_ascii=False)
-    return f"""<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style id="auto-hide-ui">
+    return f"""<style id="auto-hide-ui">
   button[title*="精選"],
   button[aria-label*="精選"],
   button[onclick*="toggleStar"],
@@ -31,59 +28,25 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     pointer-events: none !important;
   }}
 
-  /* =========================================================
-     Hero 主標題專業比例修正：細緻、收緊字距、第二行絕不亂斷行
-     ========================================================= */
-  h1 {{
-    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  /* 只取消 h1 副句斜體，完全唔改網頁原本字體、字距 */
+  h1 span, h1 em, h1 i {{
     font-style: normal !important;
-    font-weight: 500 !important;
-    line-height: 1.3 !important;
-    letter-spacing: 0.02em !important;
-    font-size: clamp(2rem, 3.6vw, 3.2rem) !important;
-  }}
-  h1 .hero-headline-main {{
-    display: block !important;
-    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif !important;
-    font-style: normal !important;
-    font-weight: 500 !important;
-    font-size: clamp(2rem, 3.6vw, 3.2rem) !important;
-    letter-spacing: 0.02em !important;
-    color: #ffffff !important;
-    line-height: 1.25 !important;
-  }}
-  h1 .hero-headline-sub {{
-    display: block !important;
-    font-family: "Noto Serif TC", "Songti TC", Georgia, serif !important;
-    font-style: normal !important;
-    font-weight: 400 !important;
-    font-size: clamp(1.15rem, 1.8vw, 1.6rem) !important;
-    letter-spacing: 0.04em !important;
-    color: rgba(255, 255, 255, 0.72) !important;
-    line-height: 1.45 !important;
-    margin-top: 0.45em !important;
-  }}
-  @media (min-width: 768px) {{
-    h1 .hero-headline-sub {{
-      white-space: nowrap !important;
-    }}
   }}
 
-  /* 移除原本肉酸嘅斜體襯線字，改為俐落直身電影感標籤 */
+  /* WORKS 旁邊細字：繼承網頁原本字體，只轉直身 */
   [data-i18n="works_sub"],
   .clean-works-sub {{
-    font-family: "Noto Sans TC", sans-serif !important;
     font-style: normal !important;
     font-weight: 400 !important;
     font-size: 0.42em !important;
-    letter-spacing: 0.22em !important;
+    letter-spacing: 0.2em !important;
     text-transform: uppercase !important;
     color: rgba(255, 255, 255, 0.48) !important;
     margin-left: 0.9em !important;
     vertical-align: middle !important;
   }}
 
-  /* 頂部公司名「1945 壹玖肆伍」樣式：與 CHUNG CHOW 呼應嘅金黃色 */
+  /* 頂部公司名「1945 壹玖肆伍」：繼承網頁原本字體 + 金黃色 */
   .studio-mark-inline {{
     display: inline-flex;
     align-items: baseline;
@@ -92,26 +55,21 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     padding-left: 1.2em;
     border-left: 1px solid rgba(229, 184, 105, 0.35);
     color: #E5B869 !important;
-    font-family: "Noto Sans TC", sans-serif !important;
-    font-style: normal !important;
     font-weight: 500;
     letter-spacing: 0.14em;
     white-space: nowrap;
   }}
   .studio-mark-inline .studio-zh {{
     color: #E5B869 !important;
-    font-style: normal !important;
     font-weight: 500;
     letter-spacing: 0.18em;
     font-size: 0.96em;
   }}
 
-  /* Footer 落款版權列：統一低調灰白色（唔用黃色） */
+  /* Footer 落款版權列：繼承網頁原本字體 + 統一低調灰白色（唔用黃色） */
   .studio-footer-mark {{
     text-align: center;
     padding: 36px 16px 48px;
-    font-family: "Noto Sans TC", sans-serif !important;
-    font-style: normal !important;
     font-size: 11px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -172,7 +130,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
   const VIMEO_HD_THUMBS = {thumb_json};
   const TOTAL_WORKS = {total};
 
-  // 最終保留 6 組標語（第 2 組為主打女性 Skincare 通透膚色質感）
+  // 6 組標語：只替換文字內容，完全保留網頁原本 h1 同 span 嘅字體與排版
   const HERO_TAGLINES = [
     ["塑造畫面情緒", "光影之間，定義商業質感"],
     ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"],
@@ -182,14 +140,36 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     ["以色彩引導視線", "毫秒之間，定調商業片的視覺張力"]
   ];
 
+  function shrinkHeroFont10Percent() {{
+    const h1 = document.querySelector('h1');
+    if (!h1 || h1.dataset.shrunk10 === '1') return;
+    const origSize = parseFloat(getComputedStyle(h1).fontSize);
+    if (origSize > 0) {{
+      h1.style.fontSize = (origSize * 0.9).toFixed(2) + 'px';
+      h1.dataset.shrunk10 = '1';
+    }}
+  }}
+
   function rotateHeroTagline() {{
     const h1 = document.querySelector('h1');
     if (!h1 || h1.dataset.taglineRotated === '1') return;
     const pair = HERO_TAGLINES[Math.floor(Math.random() * HERO_TAGLINES.length)];
-    h1.innerHTML =
-      '<span class="hero-headline-main">' + pair[0] + '</span>' +
-      '<span class="hero-headline-sub">' + pair[1] + '</span>';
-    h1.dataset.taglineRotated = '1';
+    const subSpan = h1.querySelector('span');
+    if (subSpan) {{
+      let replacedMain = false;
+      for (const node of h1.childNodes) {{
+        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0) {{
+          node.textContent = pair[0];
+          replacedMain = true;
+          break;
+        }}
+      }}
+      if (!replacedMain && h1.firstElementChild && h1.firstElementChild !== subSpan) {{
+        h1.firstElementChild.textContent = pair[0];
+      }}
+      subSpan.textContent = pair[1];
+      h1.dataset.taglineRotated = '1';
+    }}
   }}
 
   function upgradeThumbsToHD() {{
@@ -359,6 +339,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
       }}
     }});
     rotateHeroTagline();
+    shrinkHeroFont10Percent();
     upgradeSectionLabelsAndHints();
     hideVimeoBranding();
     hideAllPlayOverlays();
@@ -484,8 +465,6 @@ def main():
     total = len(new_rows)
     feat_total = sum(1 for r in new_rows if r[6])
 
-    updated_html = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>\s*', '', updated_html)
-    updated_html = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>\s*', '', updated_html)
     updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
     updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
     if "</head>" in updated_html:
