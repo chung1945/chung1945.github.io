@@ -215,7 +215,6 @@
   }
 
   function hideAllPlayOverlays() {
-    // 1. 隱藏所有帶圓形樣式嘅 Play 三角形覆蓋層（唔限於 absolute）
     document.querySelectorAll('button, div, span').forEach(el => {
       const cls = (el.className || '').toString();
       const hasSvg = !!el.querySelector('svg');
@@ -230,7 +229,6 @@
       }
     });
 
-    // 2. 針對精選大舞台圖片上面嘅 triangle / play 覆蓋 SVG（無文字按鈕）
     document.querySelectorAll('svg polygon, svg path').forEach(shape => {
       const svg = shape.closest('svg');
       const wrap = svg && svg.parentElement;
@@ -243,7 +241,6 @@
   }
 
   function hideVimeoBranding() {
-    // 1. 隱藏右上角「在 Vimeo 觀看」按鈕/連結
     document.querySelectorAll('a, button').forEach(el => {
       const txt = (el.textContent || '').trim();
       if (txt.includes('在 Vimeo 觀看') || txt.includes('在 Vimeo 開啟原片') || txt.toLowerCase().includes('watch on vimeo')) {
@@ -251,7 +248,6 @@
       }
     });
 
-    // 2. 清除左下角「FEATURED REEL · VIMEO 1237926541」入面嘅 VIMEO 字眼同數字
     document.querySelectorAll('p, span, div').forEach(el => {
       if (el.children.length === 0) {
         const txt = el.textContent || '';
@@ -262,14 +258,27 @@
     });
   }
 
-  function hideGenericHints() {
+  function upgradeSectionLabelsAndHints() {
+    // 1. 隱藏「隨機換一組」按鈕
+    document.querySelectorAll('button, a').forEach(btn => {
+      const txt = (btn.textContent || '').trim();
+      if (txt.includes('隨機換一組') || txt.includes('換一組')) {
+        btn.classList.add('auto-hidden-btn');
+      }
+    });
+
+    // 2. 將「大舞台精選（每次隨機抽取 5 條...）」升級為極簡專業嘅 SELECTED REELS
     document.querySelectorAll('p, span, div').forEach(el => {
       if (el.children.length === 0) {
         const txt = el.textContent || '';
-        if (txt.includes('提示：') && (txt.includes('Vimeo') || txt.includes('嵌入') || txt.includes('Esc'))) {
-          el.classList.add('auto-hidden-hint');
+        if (txt.includes('大舞台精選') || (txt.includes('隨機抽取') && txt.includes('自訂'))) {
+          el.textContent = 'SELECTED REELS';
+          el.style.letterSpacing = '0.2em';
+          el.style.fontSize = '11px';
+          el.style.textTransform = 'uppercase';
+          el.style.opacity = '0.65';
         }
-        if (txt.includes('按卡片右上角') && txt.includes('精選大舞台')) {
+        if (txt.includes('提示：') && (txt.includes('Vimeo') || txt.includes('嵌入') || txt.includes('Esc'))) {
           el.classList.add('auto-hidden-hint');
         }
       }
@@ -292,7 +301,7 @@
         sp.style.display = 'none';
       }
     });
-    hideGenericHints();
+    upgradeSectionLabelsAndHints();
     hideVimeoBranding();
     hideAllPlayOverlays();
     upgradeThumbsToHD();
@@ -305,12 +314,12 @@
     setTimeout(() => {
       hideAllPlayOverlays();
       hideVimeoBranding();
-      hideGenericHints();
+      upgradeSectionLabelsAndHints();
     }, 80);
     setTimeout(() => {
       hideAllPlayOverlays();
       hideVimeoBranding();
-      hideGenericHints();
+      upgradeSectionLabelsAndHints();
     }, 300);
   });
 </script>
