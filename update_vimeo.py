@@ -260,4 +260,13 @@ def main():
     )
 
     if updated_html == html:
-        print(f"Already synced. Total: {total},
+        print(f"Already synced. Total: {total}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+        return
+
+    with open(HTML_FILE, "w", encoding="utf-8") as f:
+        f.write(updated_html)
+
+    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+
+if __name__ == "__main__":
+    main()
