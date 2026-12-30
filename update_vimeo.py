@@ -113,4 +113,262 @@ def build_hide_ui_and_hd_block(thumb_map):
       }}
     }});
 
-    document.querySelectorAll('svg polygon, svg path
+    document.querySelectorAll('svg polygon, svg path').forEach(shape => {{
+      const svg = shape.closest('svg');
+      const wrap = svg && svg.parentElement;
+      if (!wrap || wrap.tagName === 'BODY') return;
+      const cls = (wrap.className || '').toString();
+      if (wrap.textContent.trim().length === 0 && (cls.includes('rounded-full') || (wrap.parentElement && (wrap.parentElement.className || '').toString().includes('inset-0')))) {{
+        wrap.classList.add('auto-hidden-play-btn');
+      }}
+    }});
+  }}
+
+  function hideVimeoBranding() {{
+    document.querySelectorAll('a, button').forEach(el => {{
+      const txt = (el.textContent || '').trim();
+      if (txt.includes('在 Vimeo 觀看') || txt.includes('在 Vimeo 開啟原片') || txt.toLowerCase().includes('watch on vimeo')) {{
+        el.classList.add('auto-hidden-btn');
+      }}
+    }});
+
+    document.querySelectorAll('p, span, div').forEach(el => {{
+      if (el.children.length === 0) {{
+        const txt = el.textContent || '';
+        if (/VIMEO\\s*\\d+/i.test(txt)) {{
+          el.textContent = txt.replace(/\\s*[·•\\-]?\\s*VIMEO\\s*\\d+/gi, '').trim();
+        }}
+      }}
+    }});
+  }}
+
+  function upgradeSectionLabelsAndHints() {{
+    // 1. 隱藏「隨機換一組」按鈕
+    document.querySelectorAll('button, a').forEach(btn => {{
+      const txt = (btn.textContent || '').trim();
+      if (txt.includes('隨機換一組') || txt.includes('換一組')) {{
+        btn.classList.add('auto-hidden-btn');
+      }}
+    }});
+
+    // 2. 將「大舞台精選（每次隨機抽取 5 條...）」升級為極簡專業嘅 SELECTED REELS
+    document.querySelectorAll('p, span, div').forEach(el => {{
+      if (el.children.length === 0) {{
+        const txt = el.textContent || '';
+        if (txt.includes('大舞台精選') || (txt.includes('隨機抽取') && txt.includes('自訂'))) {{
+          el.textContent = 'SELECTED REELS';
+          el.style.letterSpacing = '0.2em';
+          el.style.fontSize = '11px';
+          el.style.textTransform = 'uppercase';
+          el.style.opacity = '0.65';
+        }}
+        if (txt.includes('提示：') && (txt.includes('Vimeo') || txt.includes('嵌入') || txt.includes('Esc'))) {{
+          el.classList.add('auto-hidden-hint');
+        }}
+      }}
+    }});
+  }}
+
+  function cleanPortfolioUI() {{
+    document.querySelectorAll('button').forEach(btn => {{
+      if (btn.textContent.includes('其他精選')) {{
+        btn.style.display = 'none';
+      }}
+    }});
+    document.querySelectorAll('p, span, div').forEach(el => {{
+      if (el.children.length === 0 && el.textContent.toUpperCase().includes('SENIOR COMMERCIAL COLORIST') && el.textContent.toUpperCase().includes('HONG KONG')) {{
+        el.textContent = 'FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS';
+      }}
+    }});
+    document.querySelectorAll('h1 span, h2 span').forEach(sp => {{
+      if (sp.textContent.trim() === '.' || sp.textContent.trim() === '·') {{
+        sp.style.display = 'none';
+      }}
+    }});
+    upgradeSectionLabelsAndHints();
+    hideVimeoBranding();
+    hideAllPlayOverlays();
+    upgradeThumbsToHD();
+  }}
+
+  document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
+  setTimeout(cleanPortfolioUI, 300);
+  setTimeout(cleanPortfolioUI, 1000);
+  document.addEventListener('click', () => {{
+    setTimeout(() => {{
+      hideAllPlayOverlays();
+      hideVimeoBranding();
+      upgradeSectionLabelsAndHints();
+    }}, 80);
+    setTimeout(() => {{
+      hideAllPlayOverlays();
+      hideVimeoBranding();
+      upgradeSectionLabelsAndHints();
+    }}, 300);
+  }});
+</script>"""
+
+def get_best_thumbnail(item):
+    sizes = item.get("pictures", {}).get("sizes", [])
+    if not sizes:
+        return ""
+    best = max(sizes, key=lambda s: s.get("width", 0))
+    return best.get("link", "")
+
+def fetch_all_vimeo_videos():
+    videos = []
+    url = f"https://api.vimeo.com/users/{USER_ID}/videos?per_page=100&sort=date&direction=desc"
+    while url:
+        req = urllib.request.Request(url, headers={
+            "Authorization": f"bearer {TOKEN}",
+            "Accept": "application/vnd.vimeo.*+json;version=3.4"
+        })
+        with urllib.request.urlopen(req) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for item in data.get("data", []):
+            vid = item["uri"].split("/")[-1]
+            name = item.get("name", "").strip()
+            dur_sec = item.get("duration", 0)
+            dur_str = f"{dur_sec//60:02d}:{dur_sec%60:02d}" if dur_sec else ""
+            tags = [t.get("name", "").strip().lower() for t in item.get("tags", [])]
+            is_featured = any(t in ("featured", "精選") for t in tags)
+            hd_thumb = get_best_thumbnail(item)
+            videos.append({
+                "id": vid,
+                "name": name,
+                "duration": dur_str,
+                "featured": is_featured,
+                "thumb": hd_thumb
+            })
+        next_page = data.get("paging", {}).get("next")
+        url = f"https://api.vimeo.com{next_page}" if next_page else None
+    return videos
+
+def guess_category(title):
+    t = title.lower()
+    if any(k in t for k in ["mv", "song", "official"]):
+        return "mv"
+    if any(k in t for k in ["shiseido", "ahc", "holdbody", "sunplay", "hadalabo", "nu skin", "relfydess", "collagen", "herbalgy", "globalab", "lacelle", "mentholatum"]):
+        return "beauty"
+    if any(k in t for k in ["sales", "pavilia", "cr land", "grand austin", "house muse", "scmp", "kings road"]):
+        return "property"
+    if any(k in t for k in ["asahi", "dreyer", "simmons", "casablanca", "cadbury", "ebm", "vinda", "foursea"]):
+        return "lifestyle"
+    return "tech"
+
+def main():
+    with open(HTML_FILE, "r", encoding="utf-8") as f:
+        html = f.read()
+
+    pattern = re.compile(r"(const RAW_VIDEOS = \[)(.*?)(\n\s*\];)", re.DOTALL)
+    match = pattern.search(html)
+    if not match:
+        raise RuntimeError("RAW_VIDEOS block not found in index.html")
+
+    prefix, block_content, suffix = match.group(1), match.group(2), match.group(3)
+
+    existing_rows = {}
+    for line in block_content.splitlines():
+        s = line.strip().rstrip(",")
+        if s.startswith("[") and s.endswith("]"):
+            try:
+                row = json.loads(s)
+                if len(row) >= 7:
+                    existing_rows[str(row[0])] = row
+            except Exception:
+                pass
+
+    vimeo_list = fetch_all_vimeo_videos()
+    if not vimeo_list:
+        raise RuntimeError("Vimeo returned 0 videos; aborting sync to protect existing data.")
+
+    thumb_map = {}
+    new_rows = []
+    added_count = 0
+    for v in vimeo_list:
+        vid = v["id"]
+        if v["thumb"]:
+            thumb_map[vid] = v["thumb"]
+        if vid in existing_rows:
+            row = existing_rows[vid]
+            row[6] = bool(v["featured"])
+            new_rows.append(row)
+        else:
+            cat = guess_category(v["name"])
+            new_rows.append([vid, v["name"], v["name"], cat, v["duration"], "", bool(v["featured"]), False])
+            added_count += 1
+
+    new_rows.sort(key=lambda r: int(r[0]), reverse=True)
+
+    new_block = "\n" + ",\n".join("      " + json.dumps(r, ensure_ascii=False) for r in new_rows)
+    updated_html = html[:match.start()] + prefix + new_block + suffix + html[match.end():]
+
+    updated_html = re.sub(r'<style id="auto-hide-ui">.*?</style>\s*', '', updated_html, flags=re.DOTALL)
+    updated_html = re.sub(r'<script id="auto-hide-script">.*?</script>\s*', '', updated_html, flags=re.DOTALL)
+    if "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f"{build_hide_ui_and_hd_block(thumb_map)}\n</head>", 1)
+
+    total = len(new_rows)
+    feat_total = sum(1 for r in new_rows if r[6])
+
+    updated_html = re.sub(r'quality=1080p', 'quality=4k', updated_html)
+    updated_html = re.sub(
+        r'(player\.vimeo\.com/video/[\d\$\{\}a-zA-Z_.]+)(\?[^"\'`\s]*)?',
+        lambda m: (
+            m.group(0)
+            if (m.group(2) and "quality=" in m.group(2))
+            else f"{m.group(1)}{m.group(2) + '&' if m.group(2) else '?'}quality=4k"
+        ),
+        updated_html
+    )
+
+    new_share_title = f"CHUNG CHOW — Freelance Senior Commercial Colorist · Worldwide / Remote · {total} Works"
+    updated_html = re.sub(
+        r"<title>.*?</title>",
+        f"<title>{new_share_title}</title>",
+        updated_html,
+        flags=re.DOTALL | re.IGNORECASE
+    )
+    updated_html = re.sub(
+        r'<meta[^>]*property=["\']og:title["\'][^>]*>',
+        f'<meta property="og:title" content="{new_share_title}">',
+        updated_html,
+        flags=re.IGNORECASE
+    )
+    updated_html = re.sub(
+        r'<meta[^>]*name=["\']twitter:title["\'][^>]*>',
+        f'<meta name="twitter:title" content="{new_share_title}">',
+        updated_html,
+        flags=re.IGNORECASE
+    )
+    if 'property="og:title"' not in updated_html.lower() and "</head>" in updated_html:
+        updated_html = updated_html.replace("</head>", f'<meta property="og:title" content="{new_share_title}">\n</head>', 1)
+
+    updated_html = re.sub(
+        r"WORKS.*?(\d+)\s*條真實作品",
+        f'WORKS <span class="font-serif italic font-normal text-ash" data-i18n="works_sub">全部 {total} 條真實作品',
+        updated_html
+    )
+    updated_html = re.sub(r"(\d+)\s*Reels", f"{total} Reels", updated_html)
+    updated_html = re.sub(r"(\d+)\s*Works", f"{total} Works", updated_html, flags=re.IGNORECASE)
+    updated_html = re.sub(r"瀏覽全部\s*(\d+)\s*條作品", f"瀏覽全部 {total} 條作品", updated_html)
+    updated_html = re.sub(r"作品集\s*(\d+)", f"作品集 {total}", updated_html)
+    updated_html = re.sub(r"VIMEO\s*·\s*(\d+)\s*DIRECT LINKS", f"VIMEO · {total} DIRECT LINKS", updated_html)
+    updated_html = re.sub(
+        r"Senior Commercial Colorist\s*(?:·|&middot;)\s*Hong Kong\s*(?:·|&middot;)\s*20\+\s*Years",
+        "FREELANCE SENIOR COMMERCIAL COLORIST · WORLDWIDE / REMOTE · 20+ YEARS",
+        updated_html,
+        flags=re.IGNORECASE
+    )
+
+    if updated_html == html:
+        print(f"Already synced. Total: {total}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+        return
+
+    with open(HTML_FILE, "w", encoding="utf-8") as f:
+        f.write(updated_html)
+
+    print(f"Sync complete! Total: {total}, Added: {added_count}, Featured: {feat_total}, HD Thumbs: {len(thumb_map)}")
+
+if __name__ == "__main__":
+    main()
