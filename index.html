@@ -139,21 +139,47 @@
     display: none !important;
   }
 
-  /* 1. 外框再放大至 96vw（上限 1920px，盡用大 Mon 空間） */
+  /* 隱藏精選大舞台及播片彈窗入面嘅圓形 Play 三角形覆蓋掣 */
+  .auto-hidden-play-btn {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* =========================================================
+     影院級 Screening Room（審片室）播片彈窗設計
+     ========================================================= */
+  /* 背景遮罩轉為純黑無雜色，模擬調色室睇片環境 */
+  div.fixed:has(iframe[src*="player.vimeo.com"]) {
+    background: rgba(0, 0, 0, 0.96) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+  }
+
+  /* 外框去掉多餘灰底、邊框及圓角，極簡純黑滿版 */
   div:has(> div > iframe[src*="player.vimeo.com"]),
   div:has(> div > div > iframe[src*="player.vimeo.com"]) {
     width: 96vw !important;
     max-width: 1920px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
     margin-left: auto !important;
     margin-right: auto !important;
   }
 
-  /* 2. 播放器保持 16:9 原生清晰比例，高度放寬至 88vh */
+  /* 播放器保持 16:9 原生高清比例，零邊框直出 */
   div:has(> iframe[src*="player.vimeo.com"]) {
     width: 100% !important;
     max-width: 100% !important;
     max-height: 88vh !important;
     aspect-ratio: 16 / 9 !important;
+    border-radius: 2px !important;
+    overflow: hidden !important;
+    background: #000000 !important;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.9) !important;
     margin-left: auto !important;
     margin-right: auto !important;
   }
@@ -162,6 +188,12 @@
     width: 100% !important;
     height: 100% !important;
     border: 0 !important;
+    background: #000000 !important;
+  }
+
+  /* 隱藏多餘「行貨」提示文字 */
+  .auto-hidden-hint {
+    display: none !important;
   }
 </style>
 <script id="auto-hide-script">
@@ -193,15 +225,38 @@
     });
   }
 
+  function hideAllPlayOverlays() {
+    document.querySelectorAll('button, div, span').forEach(el => {
+      if (el.querySelector('svg') && el.children.length <= 2) {
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const isCentered = (style.position === 'absolute' || (el.parentElement && getComputedStyle(el.parentElement).position === 'absolute'));
+        const isRound = style.borderRadius.includes('50%') || style.borderRadius.includes('9999') || el.className.toString().includes('rounded-full');
+        if (isRound && isCentered && rect.width >= 36 && rect.width <= 140 && rect.height >= 36 && rect.height <= 140) {
+          el.classList.add('auto-hidden-play-btn');
+        }
+      }
+    });
+  }
+
+  function hideGenericHints() {
+    document.querySelectorAll('p, span, div').forEach(el => {
+      if (el.children.length === 0) {
+        const txt = el.textContent || '';
+        if (txt.includes('提示：') && (txt.includes('Vimeo') || txt.includes('嵌入') || txt.includes('Esc'))) {
+          el.classList.add('auto-hidden-hint');
+        }
+        if (txt.includes('按卡片右上角') && txt.includes('精選大舞台')) {
+          el.classList.add('auto-hidden-hint');
+        }
+      }
+    });
+  }
+
   function cleanPortfolioUI() {
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.includes('其他精選')) {
         btn.style.display = 'none';
-      }
-    });
-    document.querySelectorAll('p, span, div').forEach(el => {
-      if (el.children.length === 0 && el.textContent.includes('按卡片右上角') && el.textContent.includes('精選大舞台')) {
-        el.style.display = 'none';
       }
     });
     document.querySelectorAll('p, span, div').forEach(el => {
@@ -214,12 +269,24 @@
         sp.style.display = 'none';
       }
     });
+    hideGenericHints();
+    hideAllPlayOverlays();
     upgradeThumbsToHD();
   }
 
   document.addEventListener('DOMContentLoaded', cleanPortfolioUI);
   setTimeout(cleanPortfolioUI, 300);
   setTimeout(cleanPortfolioUI, 1000);
+  document.addEventListener('click', () => {
+    setTimeout(() => {
+      hideAllPlayOverlays();
+      hideGenericHints();
+    }, 80);
+    setTimeout(() => {
+      hideAllPlayOverlays();
+      hideGenericHints();
+    }, 300);
+  });
 </script>
 </head>
 <body class="bg-obsidian text-alabaster selection:bg-amberdi/30 selection:text-alabaster">
