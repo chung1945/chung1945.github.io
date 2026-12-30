@@ -32,21 +32,41 @@ def build_hide_ui_and_hd_block(thumb_map, total):
   }}
 
   /* =========================================================
-     Hero 主標題專業電影級字體升級（全直身零斜體：黑體 + 宋體對比）
+     Hero 主標題專業比例修正：細緻、收緊字距、第二行絕不亂斷行
      ========================================================= */
-  h1, .hero-headline-main {{
+  h1 {{
     font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-style: normal !important;
     font-weight: 500 !important;
-    letter-spacing: 0.06em !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.02em !important;
+    font-size: clamp(2rem, 3.6vw, 3.2rem) !important;
+  }}
+  h1 .hero-headline-main {{
+    display: block !important;
+    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    font-size: clamp(2rem, 3.6vw, 3.2rem) !important;
+    letter-spacing: 0.02em !important;
+    color: #ffffff !important;
     line-height: 1.25 !important;
   }}
-  h1 span, h1 em, h1 i, .hero-headline-sub {{
+  h1 .hero-headline-sub {{
+    display: block !important;
     font-family: "Noto Serif TC", "Songti TC", Georgia, serif !important;
     font-style: normal !important;
     font-weight: 400 !important;
-    letter-spacing: 0.1em !important;
-    color: rgba(255, 255, 255, 0.78) !important;
+    font-size: clamp(1.15rem, 1.8vw, 1.6rem) !important;
+    letter-spacing: 0.04em !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+    line-height: 1.45 !important;
+    margin-top: 0.45em !important;
+  }}
+  @media (min-width: 768px) {{
+    h1 .hero-headline-sub {{
+      white-space: nowrap !important;
+    }}
   }}
 
   /* 移除原本肉酸嘅斜體襯線字，改為俐落直身電影感標籤 */
@@ -152,7 +172,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
   const VIMEO_HD_THUMBS = {thumb_json};
   const TOTAL_WORKS = {total};
 
-  // 最終保留 6 組標語（第 2 組已換成女性 Skincare 通透膚色質感）
+  // 最終保留 6 組標語（第 2 組為主打女性 Skincare 通透膚色質感）
   const HERO_TAGLINES = [
     ["塑造畫面情緒", "光影之間，定義商業質感"],
     ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"],
@@ -167,8 +187,8 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     if (!h1 || h1.dataset.taglineRotated === '1') return;
     const pair = HERO_TAGLINES[Math.floor(Math.random() * HERO_TAGLINES.length)];
     h1.innerHTML =
-      '<span class="hero-headline-main" style="display:block;font-family:\\'Noto Sans TC\\',sans-serif;font-style:normal;font-weight:500;color:#ffffff;letter-spacing:0.06em;">' + pair[0] + '</span>' +
-      '<span class="hero-headline-sub" style="display:block;font-family:\\'Noto Serif TC\\',serif;font-style:normal;font-weight:400;color:rgba(255,255,255,0.78);letter-spacing:0.1em;margin-top:0.18em;">' + pair[1] + '</span>';
+      '<span class="hero-headline-main">' + pair[0] + '</span>' +
+      '<span class="hero-headline-sub">' + pair[1] + '</span>';
     h1.dataset.taglineRotated = '1';
   }}
 
