@@ -75,8 +75,64 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     font-size: 0.96em;
   }}
 
+  /* IG SVG Logo 統一樣式（適用於頂部、聯絡區、底部） */
+  .studio-ig-link {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.62);
+    text-decoration: none;
+    transition: color 0.25s ease, transform 0.25s ease;
+    line-height: 1;
+    vertical-align: middle;
+  }}
+  .studio-ig-link:hover {{
+    color: #E5B869;
+    transform: translateY(-1px);
+  }}
+  .studio-ig-link svg {{
+    width: 15px;
+    height: 15px;
+    display: block;
+  }}
+  .studio-top-ig {{
+    margin-left: 0.9em;
+    color: rgba(229, 184, 105, 0.85);
+    position: relative;
+    top: -1px;
+  }}
+  .studio-contact-ig {{
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }}
+  .studio-contact-ig:hover {{
+    border-color: #E5B869;
+    color: #E5B869;
+    transform: translateY(-1px);
+  }}
+  .studio-contact-ig svg {{
+    width: 16px;
+    height: 16px;
+    display: block;
+  }}
+
   /* Footer 落款版權列：繼承網頁原本字體 + 統一低調灰白色 */
   .studio-footer-mark {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
     text-align: center;
     padding: 36px 16px 48px;
     font-size: 11px;
@@ -136,6 +192,8 @@ def build_hide_ui_and_hd_block(thumb_map, total):
 
   const VIMEO_HD_THUMBS = {thumb_json};
   const TOTAL_WORKS = {total};
+  const IG_URL = 'https://www.instagram.com/chungchow1945/';
+  const IG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>';
 
   const BEAUTY_TAGLINE = ["還原通透膚質", "細膩膚色過渡，成就美妝級原生光感"];
   const OTHER_TAGLINES = [
@@ -146,7 +204,6 @@ def build_hide_ui_and_hd_block(thumb_map, total):
     ["以色彩引導視線", "毫秒之間，定調商業片的視覺張力"]
   ];
 
-  // 記住每條非美容片抽中嗰句，避免同一條片唔停閃跳
   const stageTaglineCache = {{}};
 
   function pickTaglineForTitle(title) {{
@@ -212,6 +269,7 @@ def build_hide_ui_and_hd_block(thumb_map, total):
       }}
     }});
 
+    // 位置 1：最頂個名附近（1945 壹玖肆伍 隔離）
     if (!document.querySelector('.studio-mark-inline')) {{
       document.querySelectorAll('p, span, div').forEach(el => {{
         if (el.children.length === 0) {{
@@ -220,17 +278,40 @@ def build_hide_ui_and_hd_block(thumb_map, total):
             const mark = document.createElement('span');
             mark.className = 'studio-mark-inline';
             mark.style.color = goldColor;
-            mark.innerHTML = '<span>1945</span><span class="studio-zh">壹玖肆伍</span>';
+            mark.innerHTML = '<span>1945</span><span class="studio-zh">壹玖肆伍</span><a class="studio-ig-link studio-top-ig" href="' + IG_URL + '" target="_blank" rel="noopener noreferrer" aria-label="Instagram">' + IG_SVG + '</a>';
             el.appendChild(mark);
           }}
         }}
       }});
     }}
 
+    // 位置 3：最底聯絡方法（Contact 區塊入面）
+    if (!document.querySelector('.studio-contact-ig')) {{
+      const contactEl = document.querySelector('#contact, section[id*="contact"], footer a[href^="mailto:"]');
+      let targetContainer = null;
+      if (contactEl) {{
+        targetContainer = contactEl.tagName === 'A' ? contactEl.parentElement : contactEl;
+      }} else {{
+        const mailLink = document.querySelector('a[href^="mailto:"]');
+        if (mailLink) targetContainer = mailLink.parentElement;
+      }}
+      if (targetContainer) {{
+        const igContact = document.createElement('a');
+        igContact.className = 'studio-contact-ig';
+        igContact.href = IG_URL;
+        igContact.target = '_blank';
+        igContact.rel = 'noopener noreferrer';
+        igContact.setAttribute('aria-label', 'Instagram');
+        igContact.innerHTML = IG_SVG;
+        targetContainer.appendChild(igContact);
+      }}
+    }}
+
+    // 位置 2：最底版權列（Footer）
     if (!document.querySelector('.studio-footer-mark') && document.body) {{
       const foot = document.createElement('div');
       foot.className = 'studio-footer-mark';
-      foot.innerHTML = '&copy; 2026 CHUNG CHOW &nbsp;&middot;&nbsp; 1945<span class="studio-zh">壹玖肆伍</span>';
+      foot.innerHTML = '<span>&copy; 2026 CHUNG CHOW &nbsp;&middot;&nbsp; 1945<span class="studio-zh">壹玖肆伍</span></span><span>&middot;</span><a class="studio-ig-link" href="' + IG_URL + '" target="_blank" rel="noopener noreferrer" aria-label="Instagram">' + IG_SVG + '</a>';
       document.body.appendChild(foot);
     }}
   }}
